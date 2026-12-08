@@ -10,3 +10,6 @@ $(BIN): $(SRC)
 
 clean:
 	rm -f $(BIN) $(BIN).exe
+	
+test: tests/test_lcs.cpp src/lcs.cpp src/utils.cpp
+	$(CXX) $(CXXFLAGS) $^ -o test_lcs && ./test_lcs
