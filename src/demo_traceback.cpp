@@ -19,4 +19,10 @@ static void demo(const std::string& a, const std::string& b) {
 int main() {
     demo("kitten", "sitting");
     demo("intention", "execution");
+
+    std::string a = "kitten";
+    std::string b = "sitting";
+    std::cout << "\n    Compare Edit Distance    \n";
+    std::cout << "Full Table: " << ed_distance(a, b) << "\n";
+    std::cout << "Low Memory: " << ed_distance_lowmem(a, b) << "\n";
 }

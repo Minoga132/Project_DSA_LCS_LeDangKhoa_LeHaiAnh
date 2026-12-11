@@ -1,5 +1,6 @@
 #include "edit_distance.h"
 #include <algorithm>
+#include <vector>
 
 Table ed_build_table(const std::string& a, const std::string& b) {
     int n = a.size();
