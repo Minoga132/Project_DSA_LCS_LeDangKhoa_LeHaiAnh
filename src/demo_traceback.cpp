@@ -25,4 +25,33 @@ int main() {
     std::cout << "\n    Compare Edit Distance    \n";
     std::cout << "Full Table: " << ed_distance(a, b) << "\n";
     std::cout << "Low Memory: " << ed_distance_lowmem(a, b) << "\n";
+
+
+    std::cout << "\n    Edge Cases Testing    \n";
+    std::string testA[] = {
+        "abc",
+        "",
+        "abc",
+        "abc",
+        "a"
+    };
+    std::string testB[] = {
+        "abc",
+        "abc",
+        "",
+        "xyz",
+        "b"
+    };
+    for (int i = 0; i < 5; i++) {
+        int full = ed_distance(testA[i], testB[i]);
+        int lowmem = ed_distance_lowmem(testA[i], testB[i]);
+        std::cout << "Test " << i + 1
+                  << ": Full = " << full
+                  << ", Low Memory = " << lowmem;
+        if (full == lowmem) {
+            std::cout << " [PASS]\n";
+        } else {
+            std::cout << " [FAIL]\n";
+        }
+    }
 }
