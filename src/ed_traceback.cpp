@@ -1,7 +1,7 @@
 #include <algorithm>
 #include "edit_distance.h"
 
-//thống nhất chéo xóa chèn
+// Ưu tiên khi nhiều hướng hợp lệ: chéo > xóa > chèn.
 std::vector<EditOp> ed_traceback(const Table& d, const std::string& a, const std::string& b) {
     std::vector<EditOp> ops;
     std::size_t i = a.size(), j = b.size();
