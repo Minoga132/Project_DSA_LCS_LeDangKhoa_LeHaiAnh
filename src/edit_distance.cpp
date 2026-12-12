@@ -37,30 +37,29 @@ int ed_distance(const std::string& a, const std::string& b) {
 }
 
 int ed_distance_lowmem(const std::string& a, const std::string& b) {
-    int n = a.size();
-    int m = b.size();
-    std::vector<int> prev(m + 1);
-    std::vector<int> curr(m + 1);
-    for (int j = 0; j <= m; j++) {
-        prev[j] = j;
+    if (b.size() > a.size()) {
+        return ed_distance_lowmem(b, a);
     }
-    for (int i = 1; i <= n; i++) {
-        curr[0] = i;
+    std::size_t n = a.size();
+    std::size_t m = b.size();   // m <= n
 
-        for (int j = 1; j <= m; j++) {
+    std::vector<int> row(m + 1);
+    for (std::size_t j = 0; j <= m; j++) {
+        row[j] = static_cast<int>(j);
+    }
+    for (std::size_t i = 1; i <= n; i++) {
+        int diag = row[0];
+        row[0] = static_cast<int>(i);
+        for (std::size_t j = 1; j <= m; j++) {
+            int up = row[j];
             if (a[i - 1] == b[j - 1]) {
-                curr[j] = prev[j - 1];
+                row[j] = diag;
             }
             else {
-                curr[j] = 1 + std::min({
-                    prev[j],
-                    curr[j - 1],
-                    prev[j - 1]
-                });
+                row[j] = 1 + std::min({ up, row[j - 1], diag });
             }
+            diag = up;
         }
-        prev = curr;
     }
-
-    return prev[m];
+    return row[m];
 }
