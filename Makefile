@@ -1,15 +1,21 @@
 CXX = g++
 CXXFLAGS = -Wall -Wextra -std=c++17 -O2 -Iinclude
-SRC = $(wildcard src/*.cpp)
-BIN = textdiff
+LIB = $(filter-out src/main_demo.cpp src/demo_%.cpp, $(wildcard src/*.cpp))
+DEMOS = main_demo demo_traceback demo_lcs
+TESTS = test_lcs test_ed
 
-all: $(BIN)
+all: $(DEMOS)
 
-$(BIN): $(SRC)
-	$(CXX) $(CXXFLAGS) -o $@ $^
+$(DEMOS): %: src/%.cpp $(LIB)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+$(TESTS): %: tests/%.cpp $(LIB)
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+test: $(TESTS)
+	./test_lcs && ./test_ed
 
 clean:
-	rm -f $(BIN) $(BIN).exe
-	
-test: tests/test_lcs.cpp src/lcs.cpp src/utils.cpp
-	$(CXX) $(CXXFLAGS) $^ -o test_lcs && ./test_lcs
+	rm -f $(DEMOS) $(TESTS) *.exe
+
+.PHONY: all test clean
