@@ -37,6 +37,51 @@ void bench(int n) {
               << std::chrono::duration<double, std::milli>(t1 - t0).count() << " ms\n";
 }
 
+// Kiểm tra t có phải chuỗi con (không cần liên tiếp) của s không
+bool is_subsequence(const std::string &t, const std::string &s) {
+    size_t k = 0;
+    for (char c : s) if (k < t.size() && t[k] == c) ++k;
+    return k == t.size();
+}
+
+// Kiểm tra traceback: đúng độ dài, là chuỗi con của cả hai, khớp bản lowmem
+void check_trace(const std::string &a, const std::string &b, bool verbose) {
+    Table dp = lcs_build_table(a, b);
+    std::string s = lcs_traceback(dp, a, b);
+    int len = dp[a.size()][b.size()];
+    bool ok = (int)s.size() == len && is_subsequence(s, a) && is_subsequence(s, b)
+              && lcs_length_lowmem(a, b) == len;
+    if (ok) ++passed; else ++failed;
+    if (verbose || !ok) {
+        std::cout << (ok ? "[PASS] " : "[FAIL] ") << a << " / " << b
+                  << " -> LCS = \"" << s << "\" (do dai " << len << ")\n";
+        lcs_print_aligned(dp, a, b);
+    }
+}
+
+// So sánh bản full và lowmem trên 1000 cặp chuỗi ngẫu nhiên
+void random_test() {
+    std::mt19937 rng(2026);
+    int before = failed;
+    for (int t = 0; t < 1000; ++t) {
+        std::string a = random_string(rng() % 30, "ABC", rng());
+        std::string b = random_string(rng() % 30, "ABC", rng());
+        check_trace(a, b, false);
+    }
+    std::cout << "[RANDOM] 1000 cap: " << (failed == before ? "tat ca khop" : "CO LOI") << "\n";
+}
+
+// Đo thời gian bản lowmem trên 2 chuỗi ngẫu nhiên độ dài n
+void bench_lowmem(int n) {
+    std::string a = random_string(n, "ACGT", 1);
+    std::string b = random_string(n, "ACGT", 2);
+    auto t0 = std::chrono::steady_clock::now();
+    int len = lcs_length_lowmem(a, b);
+    auto t1 = std::chrono::steady_clock::now();
+    std::cout << "[BENCH lowmem] n = m = " << n << " -> LCS = " << len << ", "
+              << std::chrono::duration<double, std::milli>(t1 - t0).count() << " ms\n";
+}
+
 // Chạy toàn bộ test LCS
 int main() {
     std::cout << "== Test thuong ==\n";
@@ -60,6 +105,16 @@ int main() {
     bench(1000);
     bench(3000);
     bench(5000);
+
+    std::cout << "\n== Tuan 2: traceback ==\n";
+    check_trace("ABCBDAB", "BDCABA", true);
+    check_trace("AGGTAB", "GXTXAYB", true);
+    check_trace("", "ABC", true);
+    check_trace("AAAA", "AA", true);
+    check_trace("ABC", "XYZ", true);
+    random_test();
+    bench_lowmem(1000);
+    bench_lowmem(5000);
 
     std::cout << "\nBang DP cho ABCBDAB / BDCABA:\n";
     print_table(lcs_build_table("ABCBDAB", "BDCABA"), "ABCBDAB", "BDCABA");
