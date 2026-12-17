@@ -32,3 +32,15 @@ make clean    # xóa file build
 2. Commit nhỏ, message rõ ràng.
 3. Mở Pull Request, người còn lại review.
 4. Merge bằng **Create a merge commit** (không squash).
+
+### Tuần 2 (12/12 – 18/12)
+- **Lê Đăng Khoa:**
+  - `lcs_traceback` (dựng lại LCS, in 2 chuỗi căn hàng), `demo_lcs`
+  - `lcs_length_lowmem` (chỉ giữ 2 hàng)
+  - Test traceback + so sánh full/lowmem trên 1000 cặp ngẫu nhiên
+  - Sửa `Makefile`: tách demo và test, `make test` chạy cả hai bộ test
+  - Báo cáo `docs/week2_khoa.md`
+- **Lê Hải Anh:**
+  - `ed_traceback` (edit script KEEP / SUB / INS / DEL), `demo_traceback`
+  - `ed_distance_lowmem` (1 hàng + biến lưu ô chéo) và bản tối ưu
+  - Test tuần 2 cho ED: edge case + 1000 cặp ngẫu nhiên đối chiếu full/lowmem
