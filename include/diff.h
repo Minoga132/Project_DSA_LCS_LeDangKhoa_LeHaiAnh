@@ -3,9 +3,10 @@
 
 #include <cstdint>
 #include <vector>
+#include <iostream>
+#include <string>
 
-enum class DiffOp { KEEP, ADD, DEL
-};
+enum class DiffOp { KEEP, ADD, DEL };
 
 struct DiffLine {
     DiffOp op;
@@ -14,4 +15,12 @@ struct DiffLine {
 };
 
 std::vector<DiffLine> diff_hashes(const std::vector<uint32_t> &a, const std::vector<uint32_t> &b);
+
+
+void print_diff(const std::vector<DiffLine> &ops,
+                const std::vector<std::string> &linesA,
+                const std::vector<std::string> &linesB,
+                std::ostream &out = std::cout,
+                bool show_keep = true);
+
 #endif
