@@ -1,0 +1,6 @@
+apple
+cherry
+date
+fig
+elderberry
+grape
