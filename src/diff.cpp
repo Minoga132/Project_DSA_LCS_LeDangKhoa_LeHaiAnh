@@ -35,3 +35,18 @@ std::vector<DiffLine> diff_hashes(const std::vector<uint32_t> &a, const std::vec
     std::reverse(res.begin(), res.end());
     return res;
 }
+
+void print_diff(const std::vector<DiffLine> &ops,
+                const std::vector<std::string> &linesA,
+                const std::vector<std::string> &linesB,
+                std::ostream &out, bool show_keep) {
+    for (const DiffLine &d : ops) {
+        if (d.op == DiffOp::KEEP) {
+            if (show_keep) out << "  " << linesA[d.idxA] << "\n";
+        } else if (d.op == DiffOp::DEL) {
+            out << "- " << linesA[d.idxA] << "\n";
+        } else {
+            out << "+ " << linesB[d.idxB] << "\n";
+        }
+    }
+}
