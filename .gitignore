@@ -65,3 +65,6 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Ket qua do hieu nang
+bench/result.csv
