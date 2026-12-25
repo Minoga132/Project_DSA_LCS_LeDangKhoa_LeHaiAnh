@@ -13,25 +13,19 @@
 #include "fileio.h"
 #include "lcs.h"
 
-static const std::size_t HEADER = 16;
-static std::size_t mem_now = 0, mem_peak = 0;
+static std::size_t mem_total = 0;
 
-// Thay new để đếm số byte đang cấp phát và mức cao nhất
+// Thay new để cộng dồn số byte được cấp phát
 void *operator new(std::size_t size) {
-    char *p = static_cast<char *>(std::malloc(size + HEADER));
+    void *p = std::malloc(size);
     if (!p) throw std::bad_alloc();
-    *reinterpret_cast<std::size_t *>(p) = size;
-    mem_now += size;
-    mem_peak = std::max(mem_peak, mem_now);
-    return p + HEADER;
+    mem_total += size;
+    return p;
 }
 
-// Thay delete tương ứng, trừ đi số byte vừa trả lại
+// Thay delete cho khớp với new ở trên
 void operator delete(void *ptr) noexcept {
-    if (!ptr) return;
-    char *p = static_cast<char *>(ptr) - HEADER;
-    mem_now -= *reinterpret_cast<std::size_t *>(p);
-    std::free(p);
+    std::free(ptr);
 }
 
 // Bản delete có kích thước, gọi lại bản trên
@@ -47,27 +41,27 @@ static std::string random_string(int n, unsigned seed) {
     return s;
 }
 
-// Chạy 3 lần, in một dòng CSV gồm thời gian trung vị và bộ nhớ đỉnh, trả về kết quả
+// Chạy 3 lần, in một dòng CSV gồm thời gian trung vị và bộ nhớ cấp phát, trả về kết quả
 static int measure(int n, const std::string &name, const std::function<int()> &run) {
     std::vector<double> times;
     int result = -1;
-    std::size_t base = mem_now;
-    mem_peak = mem_now;
+    std::size_t bytes = 0;
     try {
         for (int r = 0; r < 3; ++r) {
+            mem_total = 0;
             auto t0 = std::chrono::steady_clock::now();
             result = run();
             auto t1 = std::chrono::steady_clock::now();
+            bytes = mem_total;
             times.push_back(std::chrono::duration<double, std::milli>(t1 - t0).count());
         }
     } catch (const std::bad_alloc &) {
         std::cout << n << "," << name << ",NA,NA,NA" << std::endl;
         return -1;
     }
-    std::size_t peak = mem_peak - base;
     std::sort(times.begin(), times.end());
     std::cout << n << "," << name << "," << times[1] << ","
-              << peak / (1024.0 * 1024.0) << "," << result << std::endl;
+              << bytes / (1024.0 * 1024.0) << "," << result << std::endl;
     return result;
 }
 
