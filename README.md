@@ -46,15 +46,16 @@ make clean    # xóa file build
   - Test tuần 2 cho ED: edge case + 1000 cặp ngẫu nhiên đối chiếu full/lowmem
 
 ### Tuần 3 (19/12 – 25/12)
-Lê Đăng Khoa:
-fileio (đọc file theo dòng, băm djb2), test_fileio
-Sửa Makefile: thêm mydiff, test_fileio, test_diff, make bench
-bench/gen_input, bench/bench (đo thời gian và bộ nhớ, xuất CSV)
-Đánh giá thực nghiệm (bảng và biểu đồ), báo cáo tuần 3
-Lê Hải Anh:
-diff (LCS trên hash của từng dòng), test_diff, dữ liệu mẫu tests/data/
-main_diff: chương trình mydiff, tùy chọn --stats
-Chạy chương trình
-./mydiff file1 file2 --stats: so sánh hai file theo dòng, in số dòng giữ / xóa / thêm
-make test: chạy cả 4 bộ test
-make bench: đo thời gian và bộ nhớ, ghi ra bench/result.csv (cần khoảng 1,5 GB RAM)
+- **Lê Đăng Khoa:**
+  - `fileio` (đọc file theo dòng, băm djb2), `test_fileio`
+  - Sửa `Makefile`: thêm `mydiff`, `test_fileio`, `test_diff`, `make bench`
+  - `bench/gen_input`, `bench/bench` (đo thời gian và bộ nhớ, xuất CSV)
+  - Đánh giá thực nghiệm (bảng và biểu đồ), báo cáo tuần 3
+- **Lê Hải Anh:**
+  - `diff` (LCS trên hash của từng dòng), `test_diff`, dữ liệu mẫu `tests/data/`
+  - `main_diff`: chương trình `mydiff`, tùy chọn `--stats`
+
+### Chạy chương trình
+- `./mydiff file1 file2 --stats`: so sánh hai file theo dòng, in số dòng giữ / xóa / thêm
+- `make test`: chạy cả 4 bộ test
+- `make bench`: đo thời gian và bộ nhớ, ghi ra `bench/result.csv` (cần khoảng 1,5 GB RAM)
