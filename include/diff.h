@@ -16,6 +16,7 @@ struct DiffLine {
 
 std::vector<DiffLine> diff_hashes(const std::vector<uint32_t> &a, const std::vector<uint32_t> &b);
 
+std::vector<DiffLine> diff_hashes_lowmem(const std::vector<uint32_t> &a, const std::vector<uint32_t> &b);
 
 void print_diff(const std::vector<DiffLine> &ops,
                 const std::vector<std::string> &linesA,
