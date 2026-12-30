@@ -66,4 +66,4 @@ check_error "thieu file" $DATA/a1.txt
 check_error "file khong ton tai" $DATA/a1.txt khong_ton_tai.txt
 
 echo "Ket qua: $pass pass, $fail fail"
-[ $fail -eq 0 ]x
+exit $fail
