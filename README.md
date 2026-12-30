@@ -58,3 +58,13 @@ Chạy chương trình
 ./mydiff file1 file2 --stats: so sánh hai file theo dòng, in số dòng giữ / xóa / thêm
 make test: chạy cả 4 bộ test
 make bench: đo thời gian và bộ nhớ, ghi ra bench/result.csv (cần khoảng 1,5 GB RAM)
+
+
+### Tuần 4 (26/12 – 01/01)
+
+- **Lê Đăng Khoa:**
+  - `test_worst` (chuỗi dài không có ký tự chung, chuỗi toàn trùng, file hàng nghìn dòng giống nhau)
+  - `tests/run_tests.sh`: `make test` chạy cả 5 bộ test và kiểm tra `mydiff` với các file mẫu
+  - Hoàn thiện README, phân tích độ phức tạp bản cuối, báo cáo tuần 4
+- **Lê Hải Anh:**
+  - `hirschberg` (`diff_hashes_lowmem`): diff tiết kiệm bộ nhớ
