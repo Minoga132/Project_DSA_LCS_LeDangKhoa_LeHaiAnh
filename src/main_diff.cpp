@@ -6,15 +6,18 @@
 #include "fileio.h"
 
 static void print_usage(const char *prog) {
-    std::cerr << "Cach dung: " << prog << " file1 file2 [--stats]\n" << "  --stats   in them so dong giu / xoa / them o cuoi\n";
+    std::cerr << "Cach dung: " << prog << " file1 file2 [--stats] [--lowmem]\n" << "  --lowmem  dung Hirschberg, it ton bo nho (cho file lon)\n" << "  --stats   in them so dong giu / xoa / them o cuoi\n";
 }
 int main(int argc, char *argv[]) {
     std::vector<std::string> files;
     bool show_stats = false;
+    bool use_lowmem = false;
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
         if (arg == "--stats") {
             show_stats = true;
+        } else if (arg == "--lowmem") {
+            use_lowmem = true;
         } else {
             files.push_back(arg);
         }
@@ -36,17 +39,15 @@ int main(int argc, char *argv[]) {
 
     std::vector<DiffLine> ops;
     try {
-        ops = diff_hashes(fa.hashes, fb.hashes);
+        ops = use_lowmem ? diff_hashes_lowmem(fa.hashes, fb.hashes) : diff_hashes(fa.hashes, fb.hashes);
     } catch (const std::bad_alloc &) {
-        std::cerr << "Loi: het bo nho de dung bang DP (" << fa.lines.size() << " x "
-                  << fb.lines.size() << " dong)\n";
+        std::cerr << "Loi: het bo nho de dung bang DP (" << fa.lines.size() << " x " << fb.lines.size() << " dong)\n";
         return 2;
     }
     int keep = 0, del = 0, add = 0, collisions = 0;
     for (const DiffLine &d : ops) {
         if (d.op == DiffOp::KEEP) {
             ++keep;
-
             if (fa.lines[d.idxA] != fb.lines[d.idxB]) ++collisions;
         } else if (d.op == DiffOp::DEL) {
             ++del;
