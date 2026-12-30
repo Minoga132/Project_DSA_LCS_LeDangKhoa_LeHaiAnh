@@ -24,8 +24,8 @@ gen_input: bench/gen_input.cpp
 run_bench: bench/bench.cpp $(LIB)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-test: $(TESTS)
-	./test_lcs && ./test_ed && ./test_fileio && ./test_diff && ./test_worst
+test: $(TESTS) $(APP)
+	bash tests/run_tests.sh
 
 bench: $(BENCH)
 	echo "n,thuat_toan,thoi_gian_ms,bo_nho_MB,ket_qua" > bench/result.csv
