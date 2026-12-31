@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -63,6 +64,48 @@ static void test_both_empty() {
     ASSERT_EQ_STR("", got.c_str());
 }
 
+static int count_keep_if_valid(const std::vector<DiffLine> &ops, const std::vector<uint32_t> &a, const std::vector<uint32_t> &b) {
+    int i = 0, j = 0, keep = 0;
+    const int n = static_cast<int>(a.size()), m = static_cast<int>(b.size());
+    for (const DiffLine &d : ops) {
+        if (d.op == DiffOp::KEEP) {
+            if (i >= n || j >= m || d.idxA != i || d.idxB != j || a[i] != b[j]) return -1;
+            ++i; ++j; ++keep;
+        } else if (d.op == DiffOp::DEL) {
+            if (i >= n || d.idxA != i) return -1;
+            ++i;
+        } else {
+            if (j >= m || d.idxB != j) return -1;
+            ++j;
+        }
+    }
+    return (i == n && j == m) ? keep : -1;
+}
+
+static void check_lowmem(const std::vector<uint32_t> &a, const std::vector<uint32_t> &b) {
+    int full = count_keep_if_valid(diff_hashes(a, b), a, b);
+    int low = count_keep_if_valid(diff_hashes_lowmem(a, b), a, b);
+    ASSERT_EQ_INT(full, low);
+}
+
+static void test_lowmem() {
+    check_lowmem({}, {});
+    check_lowmem({}, {1, 2});
+    check_lowmem({1, 2}, {});
+    check_lowmem({1}, {2, 1, 3});
+    check_lowmem({1, 2, 3, 4}, {1, 3, 4, 5});
+    check_lowmem({1, 1, 1, 1}, {1, 1});
+    check_lowmem({1, 2, 3, 4}, {4, 3, 2, 1});
+
+    std::srand(4);
+    for (int t = 0; t < 1000; ++t) {
+        std::vector<uint32_t> a(std::rand() % 40), b(std::rand() % 40);
+        for (uint32_t &x : a) x = std::rand() % 4;
+        for (uint32_t &x : b) x = std::rand() % 4;
+        check_lowmem(a, b);
+    }
+}
+
 int main() {
     test_example();
     test_identical();
@@ -72,6 +115,7 @@ int main() {
     test_empty_b();
     test_completely_different();
     test_both_empty();
+    test_lowmem();
 
     return TEST_SUMMARY();
 }
