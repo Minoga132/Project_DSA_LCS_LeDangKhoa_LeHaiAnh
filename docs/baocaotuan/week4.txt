@@ -2,13 +2,13 @@
 
 ## 1. Thông tin chung & Phân công
 - **Link Repository:** https://github.com/Minoga132/Project_DSA_LCS_LeDangKhoa_LeHaiAnh
-- **Commit / Tag kiểm chứng Tuần 4:** *(Cập nhật link commit / tag `v1.0` trước khi nộp)*
+- **Commit / Tag kiểm chứng Tuần 4:** *sẽ có trong tag v01*
 - **Thư mục bằng chứng:** `evidence/week4/` (chứa ảnh `mydiff_lowmem.png`, `test_diff.png`, `test_ed.png`, `handtrace.jpg`, `handtrace2.jpg`, `make_test.png`)
 
 | Thành viên | MSSV | Nhiệm vụ chính Tuần 4 | Số giờ |
 | :--- | :--- | :--- | :---: |
-| Lê Hải Anh | 25110006 | Cài đặt thuật toán Hirschberg (`src/hirschberg.cpp`), tích hợp tùy chọn `--lowmem` vào `mydiff`, hoàn thiện phần **Thiết kế**, **Self-Explanation 5**, kiểm thử `test_diff`, `test_ed` và `mydiff --lowmem` | *(Điền số giờ)* |
-| Lê Đăng Khoa | 25110030 | Viết `tests/test_worst.cpp`, `tests/run_tests.sh`, cập nhật `Makefile`, `.gitattributes`, `.gitignore`, hoàn thiện `README.md` và **Phân tích độ phức tạp bản cuối** | *(Điền số giờ)* |
+| Lê Hải Anh | 25110006 | Cài đặt thuật toán Hirschberg (`src/hirschberg.cpp`), tích hợp tùy chọn `--lowmem` vào `mydiff`, hoàn thiện phần **Thiết kế**, **Self-Explanation 5**, kiểm thử `test_diff`, `test_ed` và `mydiff --lowmem` | 10h |
+| Lê Đăng Khoa | 25110030 | Viết `tests/test_worst.cpp`, `tests/run_tests.sh`, cập nhật `Makefile`, `.gitattributes`, `.gitignore`, hoàn thiện `README.md` và **Phân tích độ phức tạp bản cuối** | 10h |
 
 ---
 
