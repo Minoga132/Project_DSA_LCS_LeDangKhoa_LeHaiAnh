@@ -1,0 +1,87 @@
+# Báo cáo Tuần 2 - Đồ án LCS & Edit Distance
+
+## 1. Thông tin chung & Phân công
+* **Link Repository:** https://github.com/Minoga132/Project_DSA_LCS_LeDangKhoa_LeHaiAnh
+* **Commit kiểm chứng Tuần 2:** https://github.com/Minoga132/Project_DSA_LCS_LeDangKhoa_LeHaiAnh/commit/feb4bdce3023e3adfc357274a7f16ae8d913b566
+* **Thư mục bằng chứng:** `evidence/week2/` (chứa ảnh log chạy test, demo traceback và ảnh tính tay đối chiếu)
+
+| Thành viên | MSSV | Nhiệm vụ chính Tuần 2 | Số giờ |
+| :--- | :--- | :--- | :---: |
+| Lê Hải Anh | 25110006 | Cài đặt `ed_traceback` (`KEEP`/`SUB`/`INS`/`DEL`), tối ưu bộ nhớ `ed_distance_lowmem` (mảng 1 hàng + biến chéo, O(min(n,m))), viết test các trường hợp biên ("edge case") và đối chiếu 1.000 cặp ngẫu nhiên trong `test_ed.cpp`, hand-trace 4 cặp ED & LCS, Self-Explanation Yêu cầu 2 | 10h |
+| Lê Đăng Khoa | 25110030 | Cài đặt `lcs_traceback` (khôi phục chuỗi con chung & in căn hàng), tối ưu bộ nhớ `lcs_length_lowmem` (mảng 2 hàng, chuỗi ngắn làm cột), viết test đối chiếu bản đầy đủ (`full`) với `lowmem` trên 1.000 cặp ngẫu nhiên, Self-Explanation Yêu cầu 1 & 3 | 9h |
+
+---
+
+## 2. Chi tiết công việc & Kết quả kiểm thử
+
+### 2.1. Phần thực hiện của Lê Hải Anh (25110006)
+- **Công việc hoàn thành:**
+  - Khai báo và cài đặt `ed_traceback` (`include/edit_distance.h`, `src/ed_traceback.cpp`): truy vết bảng DP từ `d[n][m]` về `d[0][0]`, trả về danh sách thao tác `KEEP` / `SUB` / `INS` / `DEL` theo quy ước ưu tiên **chéo > xóa > chèn**.
+  - Cài đặt `ed_distance_lowmem` (`src/edit_distance.cpp`): dùng một mảng 1 chiều (`row`) kết hợp biến lưu ô chéo (`diag`), hoán đổi để chuỗi ngắn hơn làm cột, giảm bộ nhớ từ O(n·m) xuống O(min(n,m)).
+  - Cập nhật `tests/test_ed.cpp`: bổ sung các trường hợp biên (edge cases), kiểm tra tính đúng đắn của edit script, và đối chiếu kết quả bản đầy đủ với bản `lowmem` trên 1.000 cặp chuỗi ngẫu nhiên.
+  - Thực hiện tính tay và truy vết đối chiếu 2 cặp cho mỗi thuật toán: Edit Distance (`kitten` / `sitting`, `intention` / `execution` = 5) và LCS (`ABCBDAB` / `BDCABA`, `AGGTAB` / `GXTXAYB` -> `"GTAB"`).
+- **Giải thuật truy vết (`ed_traceback`):**
+  - Đi ngược từ `d[n][m]` về `d[0][0]`, tại mỗi ô kiểm tra theo thứ tự ưu tiên **chéo > xóa > chèn**:
+    1. Nếu `i > 0`, `j > 0` và `d[i][j] == d[i-1][j-1] + (a[i-1] != b[j-1])`: đi chéo (`KEEP` nếu hai ký tự giống nhau, `SUB` nếu khác nhau; giảm cả `i` và `j`).
+    2. Ngược lại, nếu `i > 0` và `d[i][j] == d[i-1][j] + 1`: thao tác `DEL`, giảm `i`.
+    3. Còn lại: thao tác `INS`, giảm `j`.
+  - Đảo ngược danh sách thao tác thu được trước khi trả về. Quy ước ưu tiên này giúp xử lý các ô có nhiều hướng cùng đạt giá trị nhỏ nhất và thống nhất với `lcs_traceback` của Khoa (giống nhau đi chéo; khác nhau đi lên trước rồi mới sang trái).
+- **Self-Explanation Yêu cầu 2 - Bản tiết kiệm bộ nhớ (`ed_distance_lowmem`):**
+  - Mỗi ô `d[i][j]` chỉ phụ thuộc ba ô lân cận (trên, trái, chéo trên bên trái), nên chỉ dùng một hàng `row` (khởi tạo `row[j] = j`) và một biến `diag` (ở đầu mỗi hàng `i`, lưu `diag = row[0]` trước khi cập nhật `row[0] = i`):
+    - `row[j-1]` là `d[i][j-1]` (ô bên trái, đã tính xong trong hàng hiện tại).
+    - `row[j]` trước khi ghi đè là `d[i-1][j]` (ô phía trên), cất tạm vào biến `up`.
+    - `diag` giữ `d[i-1][j-1]` (ô chéo); sau khi tính xong ô hiện tại, gán `diag = up` cho cột kế tiếp.
+  - Do tính đối xứng d(a,b)=d(b,a), hàm hoán đổi hai chuỗi nếu `a.size() < b.size()` để chuỗi ngắn hơn luôn làm cột, giúp hàng `row` chỉ có kích thước min(n,m) + 1, đạt độ phức tạp bộ nhớ O(min(n,m)).
+- **Kết quả kiểm thử:**
+  - `test_ed.exe`: **4060/4060 passed** (bao gồm 1.000 cặp ngẫu nhiên và các edge cases) (xem log tại `evidence/week2/tested.jpg`).
+  - `demo_lcs` & `demo_traceback`: Chạy thành công, kiểm tra đầy đủ các edge cases và khớp hoàn toàn với bản tính tay của nhóm (xem tại `evidence/week2/handtrace.jpg`, `evidence/week2/demo_lcs.jpg`, `evidence/week2/demotraceback.jpg`).
+
+### 2.2. Phần thực hiện của Lê Đăng Khoa (25110030)
+- **Cài đặt thuật toán & demo:**
+  - Viết hàm `lcs_traceback` trong `lcs_traceback.cpp` đi ngược bảng DP từ ô `(n, m)` để dựng lại một dãy con chung dài nhất, kèm hàm `lcs_print_aligned` in hai chuỗi căn hàng và nối các ký tự thuộc LCS bằng dấu `|`.
+  - Viết hàm `lcs_length_lowmem` trong `lcs.cpp` tính độ dài LCS chỉ với 2 hàng (`prev`, `cur` độ dài `m + 1`), đổi chỗ để chuỗi ngắn hơn làm chiều cột nhằm đạt bộ nhớ O(min(n, m)) (thời gian vẫn O(n·m)).
+  - Viết `demo_lcs.cpp` để in bảng DP, LCS và hai chuỗi căn hàng cho hai cặp chuỗi mẫu: `"ABCBDAB"` / `"BDCABA"` và `"AGGTAB"` / `"GXTXAYB"`.
+- **Quy ước truy vết (đồng bộ với Edit Distance):**
+  - Bắt đầu từ `(n, m)`, lặp khi `i > 0` và `j > 0`:
+    1. Nếu `a[i-1] == b[j-1]`: ký tự này thuộc LCS, đi chéo về `(i-1, j-1)`.
+    2. Nếu khác nhau và `L[i-1][j] >= L[i][j-1]`: đi lên `(i-1, j)`.
+    3. Ngược lại: đi sang trái `(i, j-1)`.
+  - Nhóm thống nhất quy ước **"chéo trước"** (ưu tiên đi chéo; khi ô trên và ô trái bằng nhau thì đi lên), khớp với cách truy vết bên Edit Distance của Hải Anh. Với cặp `"ABCBDAB"` / `"BDCABA"` (có các LCS `"BCBA"`, `"BDAB"`, `"BCAB"`), quy ước này cho kết quả `"BCBA"`.
+- **Kiểm thử & Build (`test_lcs.cpp` và `Makefile`):**
+  - Bổ sung test tuần 2 vào `test_lcs.cpp`: kiểm tra `lcs_traceback` trên các cặp ví dụ và edge case, so sánh bản đầy đủ với bản `lowmem` trên 1.000 cặp chuỗi ngẫu nhiên và đo thời gian chạy bản `lowmem`.
+  - Sửa `Makefile`: tách phần thư viện ra biến `LIB`, cấu hình build riêng cho từng demo và test, đồng thời cập nhật `make test` để chạy cả `test_lcs` lẫn `test_ed`.
+- **Self-Explanation (Yêu cầu 1 & 3 — Vì sao bản `lowmem` không truy vết được):**
+  - Truy vết cần đi ngược qua các hàng cũ để xác định tại mỗi ô nên đi chéo, lên hay trái. Bản `lowmem` chỉ giữ 2 hàng `prev` và `cur` nên các hàng cũ đã bị ghi đè; khi tới ô `(n, m)` chỉ còn lại hàng cuối, không còn dữ liệu để đi ngược.
+  - **Lựa chọn cách dùng:**
+    - Chỉ cần độ dài (ví dụ tính % giống nhau): dùng bản `lowmem` để tiết kiệm bộ nhớ O(min(n, m)).
+    - Cần dãy con chung để in diff: dùng bảng đầy đủ, tốn O(n·m) bộ nhớ.
+    - Muốn vừa tốn O(min(n, m)) bộ nhớ vừa truy vết được: dùng **thuật toán Hirschberg** (chia đôi chuỗi `a`, chạy `lowmem` xuôi từ đầu và ngược từ cuối để tìm điểm cắt trên `b` rồi đệ quy hai nửa). Đổi lại thời gian tăng khoảng gấp đôi và code phức tạp hơn; hiện nhóm chưa cài Hirschberg.
+- **Kết quả kiểm thử:**
+  - `test_lcs.exe`: **1017 pass, 0 fail** (kiểm tra traceback trên các cặp ví dụ, edge case, đối chiếu bản đầy đủ với bản `lowmem` trên 1.000 cặp ngẫu nhiên và đo thời gian chạy bản `lowmem`) (xem log tại `evidence/week2/testlcs2.jpg`, `evidence/week2/testlcs.jpg`).
+  - `demo_lcs`: Chạy thành công, in bảng DP, LCS và hai chuỗi căn hàng cho `"ABCBDAB"` / `"BDCABA"` và `"AGGTAB"` / `"GXTXAYB"`, khớp hoàn toàn với bản tính tay của nhóm (xem tại `evidence/week2/handtracekhoa.jpg`, `evidence/week2/demolcs.jpg`).
+
+---
+## 3. Khó khăn & Cách khắc phục
+* **Lỗi trùng hàm `main` khi chạy `make`:** Sau khi Hải Anh thêm `demo_traceback.cpp`, trên nhánh `main` có hai file chứa `main` (`main_demo.cpp` và `demo_traceback.cpp`), dẫn đến lỗi `"multiple definition of main"` do `Makefile` cũ gom mọi file trong `src/` vào chung một chương trình. Khoa đã sửa `Makefile`, tách thư viện vào biến `LIB` và build riêng từng demo/test.
+* **Không thống nhất kết quả truy vết khi có nhiều LCS:** Một cặp chuỗi có thể có nhiều LCS cùng độ dài, nếu không chốt quy ước ưu tiên thì output sẽ lệch với bảng tính tay. Nhóm đã thống nhất quy ước đi chéo trước, bằng nhau thì đi lên.
+* **Nhầm lẫn về khả năng truy vết của bản `lowmem`:** Ban đầu Khoa nghĩ bản tiết kiệm bộ nhớ vẫn có thể truy vết được, sau đó đã làm rõ lại cơ chế ghi đè hàng nên không thể đi ngược bảng DP.
+* **Tối ưu chưa chặt bộ nhớ ban đầu:** Phiên bản `ed_distance_lowmem` ban đầu luôn dùng chuỗi `b` làm cột mà không xét độ dài, nên khi `b` dài vẫn tốn nhiều bộ nhớ. Nhóm đã sửa lại bằng cách hoán đổi để chuỗi ngắn làm cột và dùng một hàng cùng biến `diag` thay cho hai hàng.
+* **Lỗi biên dịch trong `test_ed.cpp`:** Phát sinh loạt lỗi biên dịch khi chạy thử nghiệm, nhóm đã đọc hiểu thông báo lỗi, xóa ký tự thừa, bổ sung thư viện và các điều kiện edge case còn thiếu.
+---
+
+## 4. Kế hoạch Tuần 3 (19/12 – 25/12/2026)
+- **Thống nhất chung cả nhóm:**
+  - **19/12:** Chốt `fileio.h` (mảng dòng + mảng hash) trong 1 PR nhỏ.
+  - **Mục tiêu tuần:** Chạy được `./mydiff file1 file2`, benchmark `n = 1.000 -> 20.000`, hoàn thiện nháp báo cáo ~70%.
+  - **Báo cáo GVHD:** Thứ Sáu ngày 25/12/2026.
+- **Lê Hải Anh (25110006):**
+  - Cài đặt LCS trên mảng số nguyên.
+  - Viết `diff.cpp`: traceback -> giữ / thêm / xóa, in kiểu diff.
+  - Viết `main_diff.cpp` có tùy chọn `--stats`.
+  - Viết `test_diff.cpp` và dữ liệu trong `tests/data/`.
+  - Viết phần thiết kế và Self-Explanation yêu cầu 4.
+- **Lê Đăng Khoa (25110030):**
+  - Viết `fileio.cpp`: đọc file thành mảng dòng (CRLF, file rỗng, dòng cuối không có `\n`), băm dòng djb2. Merge chậm nhất 21/12.
+  - Viết `bench/gen_input.cpp` và `bench/bench.cpp` (đo thời gian, xuất CSV).
+  - Đo bộ nhớ bằng `/usr/bin/time -v`.
+  - Viết phần thực nghiệm.

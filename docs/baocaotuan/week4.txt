@@ -1,0 +1,148 @@
+# Báo cáo Tuần 4 - Đồ án LCS & Edit Distance
+
+## 1. Thông tin chung & Phân công
+- **Link Repository:** https://github.com/Minoga132/Project_DSA_LCS_LeDangKhoa_LeHaiAnh
+- **Commit / Tag kiểm chứng Tuần 4:** *(Cập nhật link commit / tag `v1.0` trước khi nộp)*
+- **Thư mục bằng chứng:** `evidence/week4/` (chứa ảnh `mydiff_lowmem.png`, `test_diff.png`, `test_ed.png`, `handtrace.jpg`, `handtrace2.jpg`, `make_test.png`)
+
+| Thành viên | MSSV | Nhiệm vụ chính Tuần 4 | Số giờ |
+| :--- | :--- | :--- | :---: |
+| Lê Hải Anh | 25110006 | Cài đặt thuật toán Hirschberg (`src/hirschberg.cpp`), tích hợp tùy chọn `--lowmem` vào `mydiff`, hoàn thiện phần **Thiết kế**, **Self-Explanation 5**, kiểm thử `test_diff`, `test_ed` và `mydiff --lowmem` | *(Điền số giờ)* |
+| Lê Đăng Khoa | 25110030 | Viết `tests/test_worst.cpp`, `tests/run_tests.sh`, cập nhật `Makefile`, `.gitattributes`, `.gitignore`, hoàn thiện `README.md` và **Phân tích độ phức tạp bản cuối** | *(Điền số giờ)* |
+
+---
+
+## 2. Chi tiết công việc & Kết quả kiểm thử
+
+### 2.1. Phần thực hiện của Lê Hải Anh (25110006)
+- **Công việc hoàn thành:**
+  - Cài đặt thuật toán **Hirschberg** trong `src/hirschberg.cpp` và tích hợp vào `src/main_diff.cpp` qua tùy chọn `--lowmem`, cho phép chương trình `mydiff` khôi phục diff đầy đủ với bộ nhớ O(n + m).
+  - Hoàn thiện tài liệu **Thiết kế** (phân chia module, luồng xử lý của `mydiff`, so sánh hai cách khôi phục diff và các giới hạn hiện tại).
+  - Hoàn thành **Self-Explanation 5: Công thức truy hồi** (giải thích và so sánh công thức truy hồi của LCS và Edit Distance kèm ví dụ).
+
+- **Thiết kế tổng thể hệ thống:**
+  - **Các module:**
+
+| File | Nhiệm vụ |
+| :--- | :--- |
+| `utils.cpp` | Tạo và in bảng DP |
+| `lcs.cpp`, `lcs_traceback.cpp` | LCS: bảng đầy đủ, bản 2 hàng, traceback |
+| `edit_distance.cpp`, `ed_traceback.cpp` | Edit Distance: bảng đầy đủ, bản 1 hàng, traceback |
+| `fileio.cpp` | Đọc file theo dòng, băm từng dòng bằng `djb2` |
+| `diff.cpp` | LCS trên mảng hash, traceback ra `KEEP` / `ADD` / `DEL` |
+| `hirschberg.cpp` | Diff tiết kiệm bộ nhớ |
+| `main_diff.cpp` | Chương trình `mydiff` |
+
+  - **Luồng xử lý của `mydiff`:**
+    1. Đọc hai file thành mảng dòng và mảng hash.
+    2. Tìm LCS của hai mảng hash. So sánh hai số nguyên nhanh hơn so sánh hai dòng chữ.
+    3. Dòng thuộc LCS được giữ, dòng chỉ có ở file 1 là `-`, dòng chỉ có ở file 2 là `+`.
+    4. Kiểm tra lại nội dung các dòng được giữ, cảnh báo nếu hai dòng khác nhau bị trùng hash.
+
+  - **Hai cách khôi phục diff:**
+
+| Cách | Thời gian | Bộ nhớ | Ghi chú |
+| :--- | :---: | :---: | :--- |
+| Bảng đầy đủ (mặc định) | O(n·m) | O(n·m) | Traceback đọc trực tiếp trên bảng |
+| Hirschberg (`--lowmem`) | O(n·m) | O(n + m) | Tổng số ô tính không quá khoảng 2·n·m |
+
+    *(Trong đó `n`, `m` là số dòng của file 1 và file 2.)*
+    - **Cơ chế Hirschberg:** Cắt file 1 làm đôi. Với nửa trên, tính một hàng DP từ trên xuống; với nửa dưới, tính một hàng từ dưới lên. Vị trí cắt trên file 2 là `k` sao cho tổng LCS của hai phần lớn nhất. Sau đó giải đệ quy hai phần nhỏ. Độ sâu đệ quy là O(log n).
+    - Khi có nhiều LCS cùng độ dài, hai cách có thể chọn các dòng khác nhau, nhưng số dòng giữ / xóa / thêm luôn bằng nhau.
+
+  - **Giới hạn:**
+    - `mydiff` so sánh theo cả dòng: sửa một ký tự được báo là một dòng xóa và một dòng thêm.
+    - Kết quả có thể khác lệnh `diff` của Linux (thuật toán Myers) khi có nhiều đáp án tối ưu.
+    - Trùng hash chỉ được cảnh báo, chưa được tự sửa.
+
+- **Self-Explanation 5: Công thức truy hồi:**
+  1. **LCS:** `L[i][j]` là độ dài LCS của `i` ký tự đầu của chuỗi `a` và `j` ký tự đầu của chuỗi `b`.
+     - Nếu `i = 0` hoặc `j = 0`, kết quả bằng `0` vì một chuỗi rỗng không có ký tự chung với chuỗi còn lại.
+     - Nếu `a[i] = b[j]`, ta lấy ô chéo trên trái cộng `1` vì hai ký tự giống nhau, đóng góp thêm một ký tự vào LCS.
+     - Nếu hai ký tự khác nhau, ta lấy giá trị lớn nhất giữa ô phía trên và ô bên trái. Ô phía trên tương ứng với việc bỏ một ký tự của `a`, còn ô bên trái tương ứng với việc bỏ một ký tự của `b`.
+     - *Ví dụ:* `a = "ABC"`, `b = "AC"` -> ô cuối cùng có giá trị `2` vì LCS của hai chuỗi là `"AC"`, gồm 2 ký tự chung theo đúng thứ tự.
+  2. **Edit Distance:** `D[i][j]` là số thao tác ít nhất để biến `i` ký tự đầu của chuỗi `a` thành `j` ký tự đầu của chuỗi `b`.
+     - `D[i][0] = i` vì muốn biến chuỗi thành rỗng thì phải xóa tất cả ký tự.
+     - `D[0][j] = j` vì muốn biến chuỗi rỗng thành chuỗi có `j` ký tự thì phải chèn từng ký tự.
+     - Nếu `a[i] = b[j]`, ta lấy giá trị ô chéo trên trái vì hai ký tự đã giống nhau, không cần thêm thao tác.
+     - Nếu hai ký tự khác nhau, ta lấy giá trị nhỏ nhất trong ba ô rồi cộng `1`:
+       - Ô trên: Xóa một ký tự của `a`.
+       - Ô trái: Chèn một ký tự vào `a`.
+       - Ô chéo: Thay thế một ký tự của `a` bằng ký tự của `b`.
+     - *Ví dụ:* `a = "ABC"`, `b = "AC"` -> đáp án cuối cùng là `1` vì chỉ cần xóa ký tự `'B'` khỏi `"ABC"` là thu được `"AC"`.
+  3. **So sánh LCS và Edit Distance:**
+     - LCS tìm độ dài dãy con chung dài nhất nên sử dụng phép `max`, còn Edit Distance tìm số thao tác ít nhất nên sử dụng phép `min`.
+     - **Khởi tạo:** LCS khởi tạo hàng đầu và cột đầu bằng `0` vì chuỗi rỗng không có dãy con chung. Edit Distance khởi tạo bằng các số tăng dần vì cần chèn hoặc xóa từng ký tự.
+     - **Khi hai ký tự khác nhau:** LCS lấy giá trị lớn nhất của ô trên và ô trái để tìm dãy con chung dài nhất. Edit Distance lấy giá trị nhỏ nhất trong ba ô tương ứng với xóa, chèn và thay thế, sau đó cộng `1` để tìm số thao tác ít nhất.
+
+- **Kết quả kiểm thử:**
+  - `mydiff` với tùy chọn `--stats --lowmem` trên `tests/data/a1.txt` và `tests/data/a2.txt` (biên dịch kèm `src/hirschberg.cpp`): xuất đúng kết quả diff (`- banana`, `  cherry`, `  date`, `+ fig`, `  elderberry`, `+ grape`) và thống kê `giu: 4, xoa: 1, them: 2` (xem `evidence/week4/mydiff_lowmem.png`).
+  - `test_diff`: **1014/1014 passed** (biên dịch kèm `src/hirschberg.cpp`) (xem `evidence/week4/test_diff.png`).
+  - `test_ed`: **4060/4060 passed** (xem `evidence/week4/test_ed.png`).
+
+---
+
+### 2.2. Phần thực hiện của Lê Đăng Khoa (25110030)
+- **Công việc hoàn thành:**
+  - `tests/test_worst.cpp`: test các trường hợp xấu gồm chuỗi dài không có ký tự chung, chuỗi chỉ có một ký tự lặp lại, hai chuỗi chênh lệch độ dài nhiều, hai chuỗi lệch nhau 1 ký tự và file hàng nghìn dòng giống nhau.
+  - `tests/run_tests.sh`: chạy cả 5 bộ test, sau đó chạy `mydiff` với 9 cặp file mẫu và 2 trường hợp gọi sai tham số.
+  - `Makefile`: `make test` build thêm `mydiff` rồi gọi `run_tests.sh`.
+  - `.gitattributes` và `.gitignore`: giữ kiểu xuống dòng LF cho file `.sh`, xóa các file chạy bị commit nhầm trên Mac và thêm tên chúng vào `.gitignore`.
+  - `README.md`: sửa phần tuần 3 bị mất định dạng, thêm cách chạy `mydiff` (`--stats`, `--lowmem`), độ phức tạp, giới hạn và phân công tuần 4.
+  - Hoàn thiện **Phân tích độ phức tạp bản cuối** và handtrace trường hợp xấu.
+
+- **Công thức & Kết quả mong đợi cho các trường hợp xấu:**
+  Gọi `n` và `m` là độ dài hai chuỗi, hoặc số dòng của hai file.
+  - **LCS:**
+    - `dp[i][j] = dp[i-1][j-1] + 1` nếu `a[i] = b[j]`.
+    - `dp[i][j] = max(dp[i-1][j], dp[i][j-1])` nếu `a[i] != b[j]`.
+  - **Edit Distance:**
+    - `d[i][0] = i`, `d[0][j] = j`.
+    - `d[i][j] = d[i-1][j-1]` nếu `a[i] = b[j]`.
+    - `d[i][j] = 1 + min(d[i-1][j], d[i][j-1], d[i-1][j-1])` nếu `a[i] != b[j]`.
+  - **Kết quả đúng của các trường hợp xấu** (suy ra từ công thức, dùng làm kết quả mong đợi trong test):
+    - Hai chuỗi không có ký tự chung: `LCS = 0`, `ED = max(n, m)`.
+    - Hai chuỗi chỉ gồm cùng một ký tự: `LCS = min(n, m)`, `ED = |n - m|`.
+    - `"abab..."` và `"baba..."` cùng độ dài `n` (`n` chẵn): `LCS = n - 1`, `ED = 2`, vì chỉ cần xóa ký tự đầu và thêm một ký tự ở cuối.
+
+- **Phân tích độ phức tạp bản cuối:**
+
+| Phương pháp | Thời gian | Bộ nhớ | Ghi chú / Đánh đổi |
+| :--- | :---: | :---: | :--- |
+| Bản đầy đủ (`lcs_length`, `ed_distance`, `diff_hashes`) | O(n·m) | O(n·m) | Bảng `(n+1)(m+1)` ô (4 byte/ô), mỗi ô tính O(1). Truy vết đi từ ô cuối về ô đầu tốn O(n + m). |
+| Bản `lowmem` (`lcs_length_lowmem`, `ed_distance_lowmem`) | O(n·m) | O(min(n, m)) | Đổi chỗ hai chuỗi để hàng có độ dài bằng chuỗi ngắn hơn (LCS giữ 2 hàng, ED giữ 1 hàng + 1 biến ô chéo). Đánh đổi: ghi đè hàng cũ nên không truy vết được. |
+| Hirschberg (`diff_hashes_lowmem`, phần của Hải Anh) | O(n·m) | O(n + m) | Chia đôi file `a`, tính LCS nửa đầu xuôi & nửa sau ngược, cắt file `b` tại điểm có tổng hai LCS lớn nhất rồi đệ quy. Tổng số ô không quá `2·n·m`, giữ vài hàng độ dài `m` + danh sách kết quả. Đánh đổi: tính khoảng gấp đôi số ô nhưng vẫn dựng lại được diff. |
+
+  - **`mydiff`:**
+    - Đọc và băm hai file: thời gian và bộ nhớ **O(L)**, với `L` là tổng số ký tự của hai file.
+    - So sánh: mặc định dùng `diff_hashes` — thời gian và bộ nhớ **O(n·m)**. Với `--lowmem` dùng `diff_hashes_lowmem` (Hirschberg) — bộ nhớ còn **O(n + m)**.
+  - **Trường hợp xấu nhất:**
+    - Cả ba cách luôn tính số ô theo `n·m`, không dừng sớm khi hai chuỗi giống hệt hoặc khác hoàn toàn, nên việc tính bảng có cùng độ phức tạp ở trường hợp tốt nhất và xấu nhất.
+    - Dữ liệu chỉ ảnh hưởng tới số bước truy vết: với `mydiff`, số bước này từ `max(n, m)` đến `n + m`.
+  - **So với số liệu đo ở tuần 3:**
+    - Khi `n` tăng từ `10.000` lên `20.000`, thời gian tăng khoảng **4 lần**, đúng với O(n·m).
+    - Ở `n = 20.000`, bảng đầy đủ cần **1526,57 MB**, còn LCS `lowmem` cần **0,1526 MB** và ED `lowmem` cần **0,0763 MB**.
+
+- **Handtrace:**
+  - Tính tay cặp `"ABAB"` và `"BABA"` (bản thu nhỏ của trường hợp hai chuỗi lệch nhau 1 ký tự trong `test_worst`).
+  - Kết quả: `LCS = 3` và `ED = 2`, khớp với công thức `n - 1` và `2` ở trên (xem `evidence/week4/handtrace.jpg`, `evidence/week4/handtrace2.jpg`).
+
+- **Kết quả kiểm thử:**
+  - `test_worst`: **70/70 passed** (mỗi cặp chuỗi được kiểm tra trên cả bản đầy đủ, bản `lowmem` và truy vết).
+  - `make test`: **16/16 mục pass** trên MacBook — gồm 5 bộ test, 9 cặp file mẫu và 2 trường hợp sai tham số (xem `evidence/week4/make_test.png`).
+  - Chi tiết số test pass từng bộ: **LCS** 1017, **ED** 4060, **fileio** 35, **diff** 1014 (7 test cơ bản + 1007 test so sánh Hirschberg), **worst** 70.
+  - `mydiff` đúng số dòng giữ / xóa / thêm và đúng mã thoát ở cả 9 cặp file mẫu. Khi thiếu tham số hoặc file không tồn tại, chương trình trả về mã thoát `2`.
+
+---
+
+## 3. Khó khăn & Cách khắc phục
+- **`run_tests.sh` báo lỗi dù mọi test đều pass:** Dòng cuối của script bị thiếu dấu `]`, nên bash báo `missing ]` và `make` kết thúc với `Error 2`. *Khắc phục:* Thay dòng đó bằng `exit $fail` — không có mục nào sai thì trả về `0`, có mục sai thì trả về số khác `0` để `make` báo lỗi.
+- **Commit nhầm file chạy:** Trên Mac, file chạy không có đuôi `.exe` nên `.gitignore` cũ không chặn được, dẫn đến 6 file chạy bị đưa lên nhánh `main`. *Khắc phục:* Xóa các file này khỏi repo và thêm tên các file build vào `.gitignore`.
+- **Xuống dòng của file `.sh`:** Bash không chạy được script lưu theo kiểu CRLF của Windows. *Khắc phục:* Thêm `.gitattributes` để Git luôn giữ kiểu xuống dòng LF cho các file `.sh`.
+
+---
+
+## 4. Tổng kết & Hoàn thiện nộp đồ án
+- Đã hoàn thành toàn bộ các module cốt lõi: LCS, Edit Distance (bản đầy đủ, bản `lowmem` và `traceback`), đọc file & băm `djb2`, chương trình `mydiff` (cả bản bảng đầy đủ và bản Hirschberg `--lowmem`).
+- Đã hoàn thiện bộ test tự động (`tests/test_worst.cpp`, `tests/run_tests.sh`, `make test` pass 16/16 mục), tài liệu `README.md`, **Thiết kế**, **Self-Explanation 5** và **Phân tích độ phức tạp bản cuối**.
+- Đã sẵn sàng gắn tag `v1.0` và tổng hợp vào `report.md` nộp đồ án.

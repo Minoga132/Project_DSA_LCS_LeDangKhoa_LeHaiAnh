@@ -1,0 +1,144 @@
+# Báo cáo Tuần 3 - Đồ án LCS & Edit Distance
+
+## 1. Thông tin chung & Phân công
+- **Link Repository:** https://github.com/Minoga132/Project_DSA_LCS_LeDangKhoa_LeHaiAnh
+- **Commit kiểm chứng Tuần 3:** *(https://github.com/Minoga132/Project_DSA_LCS_LeDangKhoa_LeHaiAnh/commit/65cb1a2511bfd90718f31a0759657164f3eee98a)*
+- **Thư mục bằng chứng:** `evidence/week3/` (chứa ảnh kết quả `test_diff.png`, `mdiff.png`, `9case.png`, `huongdan.png`, `testkhoa.png`, `test_fileio.png`, `make_test.png`, `mydiff.png`, `handtracekhoa.png`, `bench.png`, `chart_time.png`, `chart_memory.png`, `bench_error1.png`)
+
+| Thành viên | MSSV | Nhiệm vụ chính Tuần 3 | Số giờ |
+| :--- | :--- | :--- | :---: |
+| Lê Hải Anh | 25110006 | Thống nhất giao diện `include/fileio.h`, cài đặt `diff_hashes` & `print_diff` (`include/diff.h`, `src/diff.cpp`), viết chương trình `mydiff` (`src/main_diff.cpp`), viết 7 test trong `tests/test_diff.cpp`, tạo 9 cặp file mẫu và `README.md` trong `tests/data/`, Self-Explanation | 12h |
+| Lê Đăng Khoa | 25110030 | Cài đặt `src/fileio.cpp` (`read_lines`, `hash_djb2`), viết `tests/test_fileio.cpp` (35 test), cập nhật `Makefile` (thêm `mydiff`, `test_fileio`, `test_diff`, `make bench`), viết `bench/gen_input.cpp` & `bench/bench.cpp`, thực hiện hand-trace và đánh giá thực nghiệm | 10h |
+
+---
+
+## 2. Chi tiết công việc & Kết quả kiểm thử
+
+### 2.1. Phần thực hiện của Lê Hải Anh (25110006)
+- **Công việc hoàn thành:**
+  - `include/fileio.h`: Cùng Khoa chốt giao diện đọc file theo dòng. Struct `FileLines` gồm mảng dòng (`lines`) và mảng hash (`hashes`, kiểu `uint32_t`) luôn cùng độ dài; hàm `read_lines` trả về `false` nếu không mở được file; hàm `hash_djb2` băm một dòng. Phần cài đặt (`src/fileio.cpp`) do Khoa viết.
+  - `diff_hashes` (`src/diff.cpp`, khai báo trong `include/diff.h`): Chạy LCS trên mảng số nguyên (hash của từng dòng) rồi truy vết, trả về danh sách `DiffLine` gồm thao tác `KEEP` / `DEL` / `ADD` và chỉ số dòng tương ứng ở mỗi file.
+  - `print_diff` (`src/diff.cpp`): In kết quả theo kiểu `diff`: dòng giữ in hai dấu cách (`"  "`), dòng xóa in `"- "`, dòng thêm in `"+ "`. Có tham số luồng xuất để test bắt được chuỗi in ra.
+  - `src/main_diff.cpp` (chương trình `mydiff`): Đọc hai tên file và tùy chọn `--stats`, gọi `read_lines`, `diff_hashes`, `print_diff`. Kiểm tra lại nội dung các dòng `KEEP` để phát hiện hash trùng, bắt lỗi hết bộ nhớ, và trả về mã thoát `0` / `1` / `2` giống lệnh `diff`.
+  - `tests/test_diff.cpp`: 7 test cho `diff_hashes` và `print_diff` (ví dụ chính, hai mảng giống nhau, mảng rỗng một bên, rỗng cả hai, hoàn toàn khác nhau, in kết quả).
+  - `tests/data/`: 9 cặp file mẫu cho các tình huống (trường hợp thường, giống hệt, file rỗng, dòng cuối không có `\n`, CRLF, hoàn toàn khác nhau, dòng lặp, dòng trống), kèm `README.md` ghi số dòng giữ / xóa / thêm kỳ vọng của từng cặp.
+
+- **Giải thuật so sánh (`diff_hashes`):**
+  - Mỗi dòng của file đóng vai trò như một ký tự trong LCS: dãy dòng chung dài nhất là các dòng giữ nguyên, dòng chỉ có ở file 1 là dòng bị xóa, dòng chỉ có ở file 2 là dòng được thêm. Hai dòng được so bằng hash (`uint32_t`) thay vì so cả chuỗi, nên mỗi lần so chỉ là so hai số nguyên.
+    1. Dựng bảng `dp` kích thước `(n+1) x (m+1)`, với `dp[i][j]` là độ dài LCS của `i` dòng đầu file 1 và `j` dòng đầu file 2. Nếu `a[i-1] == b[j-1]` thì `dp[i][j] = dp[i-1][j-1] + 1`, ngược lại `dp[i][j] = max(dp[i-1][j], dp[i][j-1])`.
+    2. Truy vết từ ô `(n, m)` về `(0, 0)`. Nếu hai phần tử bằng nhau: `KEEP`, đi chéo. Ngược lại nếu `dp[i][j-1] >= dp[i-1][j]` (hoặc đã hết dòng file 1): `ADD`, đi sang trái. Còn lại: `DEL`, đi lên.
+    3. Các thao tác thu được theo thứ tự từ cuối về đầu nên đảo ngược danh sách trước khi trả về.
+  - **Quy ước ưu tiên khi hai hướng bằng nhau:** **chéo > thêm > xóa**. Quy ước này khác với `ed_traceback` và `lcs_traceback` (**chéo > xóa > chèn**) vì `diff` truy vết đi ngược: ưu tiên `ADD` khi truy vết khiến các dòng `"-"` nằm trước các dòng `"+"` khi in, giống `git diff`. Với cùng độ dài LCS, hai quy ước đều cho kết quả tối ưu, chỉ khác thứ tự trình bày.
+  - **Ví dụ:** `a = {1, 2, 3, 4}`, `b = {1, 3, 4, 5}` -> LCS dài 3 (`1, 3, 4`), kết quả: `KEEP 1`, `DEL 2`, `KEEP 3`, `KEEP 4`, `ADD 5`.
+- **Độ phức tạp & Xử lý hash trùng:**
+  - Thời gian: O(n·m) để dựng bảng, O(n + m) để truy vết.
+  - Bộ nhớ: O(n·m) vì phải giữ cả bảng `dp` để truy vết (bản tiết kiệm bộ nhớ 2 hàng không dùng được ở đây). Bảng 20.000 × 20.000 kiểu `int` chiếm khoảng 1,6 GB — đây là giới hạn của bản đầy đủ.
+  - Hai dòng khác nhau vẫn có thể trùng hash, vì vậy `main_diff` kiểm tra lại nội dung các dòng `KEEP`; nếu hash bằng nhau nhưng chữ khác thì in cảnh báo ra `stderr` thay vì im lặng cho kết quả sai.
+
+- **Self-Explanation 4 :**
+  - **Vì sao tìm diff lại là tìm LCS:** Dãy dòng chung càng dài thì số dòng phải thay đổi càng ít. Do đó, tìm dãy con chung dài nhất (LCS) cũng chính là tìm cách sửa ít dòng nhất khi chỉ dùng thao tác xóa và thêm.
+  - **Lợi ích khi so bằng hash thay vì chuỗi:** Bảng DP phải thực hiện khoảng n·m phép so sánh. Nếu so trực tiếp hai chuỗi dài sẽ tốn thời gian tỉ lệ với độ dài dòng; băm `djb2` một lần khi đọc file giúp mỗi lần so trong DP chỉ là so hai số nguyên 32 bit.
+  - **Bảng DP minh họa cho `a = {1, 2, 3, 4}`, `b = {1, 3, 4, 5}`:**
+
+| | `(rỗng)` | `1` | `3` | `4` | `5` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`(rỗng)`** | 0 | 0 | 0 | 0 | 0 |
+| **`1`** | 0 | 1 | 1 | 1 | 1 |
+| **`2`** | 0 | 1 | 1 | 1 | 1 |
+| **`3`** | 0 | 1 | **2** | 2 | 2 |
+| **`4`** | 0 | 1 | 2 | 3 | **3** |
+
+    - Ô `(3, 2)`: vì `3 == 3` nên lấy ô chéo `(2, 1) + 1 = 2` (dãy chung `"1, 3"` cho `{1, 2, 3}` và `{1, 3}`).
+    - Ô `(4, 4)`: vì `4 != 5` nên lấy `max(trên = 2, trái = 3) = 3` (tổng cộng 3 dòng chung).
+  - **Xử lý trường hợp biên trên `mydiff`:** Hai file giống nhau hoàn toàn -> mọi dòng là `KEEP`, mã thoát `0`; không mở được file -> in lỗi và trả về mã thoát `2`. (Các trường hợp file rỗng, CRLF và dòng cuối không có `\n` đã được xử lý đồng bộ ở bước đọc file.)
+  - **So sánh với lệnh `diff` của Linux:** Kết quả trình bày có thể khác nhau (ví dụ vị trí đặt dòng `"+"` khác) dù cùng cho số dòng thay đổi tối thiểu, vì một cặp file có thể tồn tại nhiều LCS cùng độ dài. `diff` của Linux dùng **thuật toán Myers** (nhanh và tốn ít bộ nhớ hơn trên file lớn), còn `mydiff` dùng DP bảng đầy đủ để đơn giản và dễ giải thích nhưng tốn O(n·m) bộ nhớ.
+  - **Tổng kết độ phức tạp toàn ứng dụng:** Đọc và băm O(tổng số ký tự) + dựng bảng DP O(n·m) + truy vết và in kết quả O(n + m) -> tổng thể cả thời gian và bộ nhớ đều là **O(n·m)**, phần dựng bảng chiếm gần như toàn bộ chi phí.
+
+- **Kết quả kiểm thử:**
+  - `test_diff`: **7/7 passed** (xem `evidence/week3/test_diff.png`).
+  - Chạy `mydiff` (xem `evidence/week3/mdiff.png`).
+  - `mydiff` trên 9 cặp trong `tests/data/` (giữ / xóa / thêm), khớp bảng kỳ vọng (xem `evidence/week3/9case.png`):
+    - `a1` / `a2`: `4 / 1 / 2`
+    - `same1` / `same2`: `3 / 0 / 0`
+    - `empty` / `a1`: `0 / 0 / 5`
+    - `a1` / `empty`: `0 / 5 / 0`
+    - `nonl_a` / `nonl_b`: `2 / 1 / 1`
+    - `a1_crlf` / `a1`: `5 / 0 / 0`
+    - `diff_a` / `diff_b`: `0 / 3 / 3`
+    - `dup_a` / `dup_b`: `3 / 1 / 1`
+    - `blank_a` / `blank_b`: `4 / 2 / 0`
+  - `mydiff` báo lỗi đúng khi thiếu tham số (in hướng dẫn, mã thoát `2`) và khi không mở được file (mã thoát `2`) (xem `evidence/week3/huongdan.png`).
+  - `test_fileio` của Khoa: **35/35 passed** (xem `evidence/week3/testkhoa.png`).
+
+### 2.2. Phần thực hiện của Lê Đăng Khoa (25110030)
+- **Công việc hoàn thành:**
+  - `src/fileio.cpp`: Cài đặt `read_lines` (đọc file thành từng dòng) và `hash_djb2` (băm mỗi dòng) theo khai báo trong `fileio.h` của Hải Anh. Chương trình `mydiff` dùng hai hàm này để so sánh hai file.
+  - `tests/test_fileio.cpp`: Kiểm thử file rỗng, file 1 dòng, CRLF, dòng trống, dòng cuối không có `\n`, file không tồn tại và các file mẫu trong `tests/data/`.
+  - `Makefile`: Thêm target `mydiff`, `test_fileio`, `test_diff` và lệnh `make bench`.
+  - `bench/gen_input.cpp` & `bench/bench.cpp`: Sinh cặp file `n` dòng (trong đó `p%` số dòng bị sửa) và đo thời gian/bộ nhớ của bản đầy đủ và bản `lowmem` với `n` từ 1.000 đến 20.000, xuất ra CSV *(hai file trong `bench/` chỉ phục vụ đo hiệu năng, không phải chức năng của sản phẩm)*.
+- **Công thức băm, đọc file & độ phức tạp:**
+  - **Băm `djb2`:** Mỗi dòng được đổi thành số nguyên 32 bit: khởi tạo `h = 5381`; với từng ký tự `c` của dòng, cập nhật `h = h · 33 + c` và chỉ giữ 32 bit cuối. Hai dòng giống nhau luôn có cùng hash; trường hợp trùng hash hiếm gặp được `mydiff` kiểm tra lại ở các dòng `KEEP` và in cảnh báo nếu có.
+  - **Đọc file:** Mở ở chế độ nhị phân, tách dòng theo `\n` và bỏ `\r` ở cuối dòng (nếu có) nên file CRLF (Windows) và LF (Linux) cho cùng kết quả. File rỗng có 0 dòng; dòng cuối không có `\n` vẫn được tính là một dòng.
+  - **Độ phức tạp:**
+    - Đọc và băm file: thời gian và bộ nhớ O(tổng số ký tự).
+    - LCS, ED bảng đầy đủ: thời gian O(n·m), bộ nhớ O(n·m).
+    - LCS, ED `lowmem`: thời gian O(n·m), bộ nhớ O(min(n, m)).
+    - `mydiff` (LCS trên hash của dòng): thời gian O(n·m), bộ nhớ O(n·m), với `n` và `m` là số dòng.
+- **Hand-trace & Kết quả kiểm thử:**
+  - Tính tay `hash_djb2("cat") = 193488125` và tách dòng file CRLF `a\r\n\r\nb` được 3 dòng, khớp với chương trình (xem `evidence/week3/handtracekhoa.png`).
+  - `test_fileio`: **35/35 passed** (xem `evidence/week3/test_fileio.png`).
+  - `make test` (chạy cả 4 bộ test): **LCS 1017 pass**, **ED 4060 pass**, **fileio 35 pass**, **diff 7 pass**, **0 fail** (xem `evidence/week3/make_test.png`).
+  - Chạy thử `mydiff` trên `a1.txt` và `a2.txt`: giữ 4 dòng, xóa 1, thêm 2 (xem `evidence/week3/mydiff.png`).
+- **Đánh giá thực nghiệm (`make bench`):**
+  - *Cách đo:* Chạy trên Windows 10, `g++ UCRT64`, `-O2`. Mỗi hàm chạy 3 lần lấy thời gian trung vị. Bộ nhớ là tổng số byte xin cấp phát trong một lần chạy hàm. LCS và ED đo trên hai chuỗi ngẫu nhiên `n` ký tự `ACGT`; `mydiff` đo trên cặp file `n` dòng do `gen_input` sinh ra (10% dòng bị sửa).
+  - *Thời gian (ms)* (xem biểu đồ tại `evidence/week3/chart_time.png`):
+
+| `n` | LCS đầy đủ | LCS `lowmem` | ED đầy đủ | ED `lowmem` | `diff` theo dòng |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.000 | 2,57 | 1,10 | 2,94 | 1,25 | 3,39 |
+| 2.000 | 13,59 | 6,85 | 15,87 | 8,86 | 13,17 |
+| 5.000 | 96,43 | 53,97 | 103,32 | 56,93 | 86,42 |
+| 10.000 | 389,58 | 229,45 | 403,14 | 243,28 | 333,05 |
+| 20.000 | 1.575,38 | 938,39 | 1.624,82 | 1.005,59 | 1.340,60 |
+
+  - *Bộ nhớ (MB)* (xem biểu đồ tại `evidence/week3/chart_memory.png` và log `evidence/week3/bench.png`):
+
+| `n` | Bảng đầy đủ (LCS, ED) | LCS `lowmem` | ED `lowmem` |
+| ---: | ---: | ---: | ---: |
+| 1.000 | 3,85 | 0,0076 | 0,0038 |
+| 2.000 | 15,33 | 0,0153 | 0,0076 |
+| 5.000 | 95,54 | 0,0382 | 0,0191 |
+| 10.000 | 381,81 | 0,0763 | 0,0382 |
+| 20.000 | 1.526,57 | 0,1526 | 0,0763 |
+
+  - *Nhận xét & Hạn chế:*
+    - Khi `n` tăng gấp đôi từ 10.000 lên 20.000, thời gian của cả 5 hàm tăng khoảng 4 lần (4,03 đến 4,13), đúng với O(n·m).
+    - Bản `lowmem` vẫn là O(n·m) nhưng ở `n = 20.000` nhanh hơn **1,68 lần** với LCS và **1,62 lần** với ED do không phải cấp phát bảng lớn và dữ liệu nằm gọn trong cache.
+    - Khi `n` tăng gấp đôi, bộ nhớ bảng đầy đủ tăng 4 lần còn `lowmem` chỉ tăng 2 lần. Ở `n = 20.000`, bảng đầy đủ cần khoảng 1,5 GiB, trong khi LCS `lowmem` chỉ cần khoảng 156 KB (ít hơn ~10.000 lần). ED `lowmem` dùng một nửa bộ nhớ của LCS `lowmem` vì chỉ giữ 1 hàng thay vì 2 hàng.
+    - Bản đầy đủ và `lowmem` cho cùng kết quả ở cả 5 kích thước. Với `n = 20.000`, `diff` giữ lại 18.000 dòng, đúng bằng 90% số dòng không bị sửa.
+    - **Hạn chế:** `mydiff` cần truy vết nên phải dùng bảng đầy đủ (file 20.000 dòng tốn ~1,5 GB RAM). Số liệu mới đo trên một máy và một kiểu dữ liệu cho mỗi hàm.
+
+---
+
+## 3. Khó khăn & Cách khắc phục
+- **Makefile bị trùng `main`:** Sau khi thêm `main_diff.cpp`, `make` báo `multiple definition of main` do biến `LIB` lấy mọi file trong `src/` (chỉ loại `main_demo.cpp` và các file `demo_`), nên `main_diff.cpp` bị ghép vào mọi chương trình. Đã khắc phục bằng cách loại mọi file `main_*.cpp` khỏi `LIB` và thêm target riêng cho `mydiff`.
+- **`make bench` bị dừng trên Windows:** Bản `bench.cpp` đầu tiên chạy tốt trên Linux nhưng trên Windows dừng ngay ở `n = 1.000` với `Error 1` (xem `evidence/week3/bench_error1.png`). Nguyên nhân do việc ghi đè `operator new` để chèn 16 byte header xung đột với các chuỗi do DLL thư viện C++ trên Windows tự cấp phát, khiến lúc giải phóng bị trừ lùi 16 byte và trả sai địa chỉ. Cách sửa là dùng thẳng `malloc` / `free` để cộng dồn số byte cấp phát.
+- **File mẫu CRLF không còn CRLF:** `tests/data/a1_crlf.txt` trên repo có nội dung giống hệt `a1.txt`. Đã khắc phục bằng cách tạo lại file với \r\n thật (41 byte thay vì 36 byte), rồi chạy lại 9 cặp 
+
+## 4. Kế hoạch Tuần 4 (26/12/2026 – 01/01/2027)
+- **Thống nhất chung cả nhóm:**
+  - **Mục tiêu tuần:** Test toàn bộ, kiểm tra rò rỉ bộ nhớ (valgrind / ASan), hoàn thiện README và báo cáo cuối.
+  - **30/12:** Vấn đáp thử, mỗi người trình bày module của người kia.
+  - **31/12:** Nộp sớm.
+  - **01/01/2027:** Hạn chót nộp và vấn đáp chính thức; gắn tag `v1.0` khi nộp.
+  - **Báo cáo GVHD:** Thứ Sáu ngày 01/01/2027.
+- **Lê Hải Anh (25110006):**
+  - Cài đặt Hirschberg (tùy chọn); nếu không kịp thì bổ sung thêm tùy chọn cho `mydiff`.
+  - Viết Self-Explanation yêu cầu 5.
+  - Hoàn thiện `report.md`.
+- **Lê Đăng Khoa (25110030):**
+  - Viết `tests/run_tests.sh` và `make test` chạy toàn bộ test.
+  - Chạy valgrind / ASan để kiểm tra rò rỉ bộ nhớ.
+  - Hoàn chỉnh README (hướng dẫn build / run).
+  - Viết test adversarial.
+  - Viết phần độ phức tạp

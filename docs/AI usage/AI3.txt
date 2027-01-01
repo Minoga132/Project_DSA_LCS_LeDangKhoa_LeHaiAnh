@@ -1,0 +1,54 @@
+AI hỗ trợ 
+CLAUDE Sonnet 5.5
+
+Prompt : Lliệt kê việc tuần 3 giúp tui, cho tui biết mấy cái việc mà tui có thể làm đc lun và những việc nào phụ thuộc Khoa để tui bt tui làm. Với lại mục đíchi fileio.h cần viết gì 
+AI Tạo : AI đề xuất cấu trúc FileLines (lines, hashes) và hàm read_lines, hash_djb2 sau đó đề xuất Hải Anh chốt cùng Khoa rồi upload. Giải thích sơ bộ về fileio,h dùng để làm gì và vì sao phải có 
+Prompt : Đây là cái fileio.h và .cpp mà tui viết dựa theo mẫu, bây h tui cần kiểm tra lại và giúp tui tạo 5 hay 6 cái test để kiểm tra cái file của tui viêt đúng ko, tạo mấy cái test thì ghi rõ ra để tui tính tay ra giấy thử 
+ AI Tạo : Hiển thị giải thích về lỗi sai trong code sau đó đề xuất hướng chỉnh sửa. Cho ra 6 trường hợp kiểm thử để chạy và bảng đối chiếu tính tay
+Prompt : Giải thích cho tui cái này một tí đi,vì sao mà nó in ra được KEEP, -, + í tui là nó hơi khác 1 tí cái bảng tính tay tui, dò thử bài tính tay của tui đi 
+AI Tạo : AI giải thích luồng chạy; chỉ ra chỗ ghi sai ở bài tính tay (chưa đảo ngược kết quả truy vết) 
+Prompt : Ê cái file test diff với cái hàm print diff này oke ko, tui hiểu viết đc nhiêu đây à, chắc nó thiếu 1 số cái trường hợp á thì thêm vô dùm tui đc ko, in ra trước khi thêm để tui đọc thử 
+AI Tạo : Hiển thị thêm 3 test còn thiếu và bộ khung để viết thêm vào. Chỉ ra lỗi sai của print diff và cách thay thế  
+Prompt : Tạo cho tui tất cả các cái test từ những trường hợp bth, hiếm hay là dễ gặp để tớ có thể chạy cái mydiff xem nó in đúng ko nha
+AI Tạo : AI tạo 9 cặp file và bảng kỳ vọng (tính bằng chương trình LCS riêng) 
+Prompt : Ví dụ so mydiff với diff của Linux thì nó khác nhau không với thử  kiểm tra dữ liệu mẫu mà bạn đưa hôm trước xem, tui thấy có 2 cái file i chang nhau thì nó nên là 1 test chứ nhỉ
+AI Tạo : Giải thích ưu điểm và nhược điểm, sự giống nhau vầ khác nhau của cả hai sau đó phát hiện a1_crlf.txt mất ký tự \r nên lại đề xuất thay đổi và hướng dẫn thay đổi file để upload 
+
+SV thực hiện và chỉnh sửa 
+Đối chiếu lại file fileio.h và fileio.cpp  mà AI đề xuất và lựa chọn thực hiện theo hướng dẫn
+Thực hiện kiểm tra và đối chiếu với bản tính tay của bản thân và và của AI
+Viết lại và sửa lỗi print diff, bổ sung thêm một số test còn thiếu của file test diff
+Đọc hiểu và thực hiện sửa lỗi biên dịch, bổ sung thêm một số thư viện
+Thao tác sửa và thay đổi, dò và kiểm tra các file mẫu
+Tự tạo file trên VS Code rồi chạy thử và commit lên github qua pullrequest để Khoa đọc và làm tiếp
+Commit evidence week3
+
+
+
+
+AI hỗ trợ 
+CLAUDE Sonnet 5.5
+
+Prompt : bắt đầu tuần làm việc thứ 3 đi, cậu check lại repo xem Hải Anh xong những phần nào rồi, rồi tổng hợp lại các đầu việc tuần này tôi cần hoàn thành
+AI Tạo : Kiểm tra repo và xác nhận Hải Anh đã hoàn thành fileio.h, diff, test_diff và dữ liệu mẫu tests/data/, còn main_diff. Tổng hợp danh sách công việc tuần 3 của tôi gồm: fileio, test_fileio, Makefile, gen_input, bench, báo cáo và README, sắp xếp theo thứ tự từng PR nên làm.
+Prompt : giờ tới fileio.cpp, cậu hướng dẫn và giải thích cách viết read_lines với hash_djb2 theo fileio.h có sẵn, lưu ý xử lý file rỗng, CRLF với dòng cuối không có \n cho tôi
+AI Tạo : Hướng dẫn cách cài đặt read_lines và hash_djb2 bám theo fileio.h, giải thích cách mở file ở chế độ binary, cắt ký tự \r của CRLF, xóa dữ liệu cũ trong out và đọc dòng cuối không có \n, kèm code mẫu minh hoạ để tham khảo.
+Prompt : viết cho tôi test_fileio.cpp để kiểm tra fileio, phủ các edge case như file rỗng, 1 dòng, CRLF, dòng trống, file không tồn tại và chỉ lệnh chạy thử luôn
+AI Tạo : Tạo khung test_fileio.cpp phủ đủ 7 nhóm kiểm thử (test_hash, test_empty, test_one_line, test_crlf, test_blank_lines, test_missing_file, test_sample_files) cùng lệnh chạy thử. Phát hiện file mẫu a1_crlf.txt trên repo đã mất CRLF khi lưu nên cho test tự tạo file tạm chế độ binary để kiểm tra chính xác.
+Prompt : sao gõ make trên nhánh main lại báo lỗi trùng main sau khi Hải Anh merge main_diff.cpp vậy, sửa Makefile thế nào để build thêm mydiff với chạy cả 4 bộ test
+AI Tạo : Giải thích biến LIB trong Makefile cũ chỉ loại src/main_demo.cpp nên đã gom luôn src/main_diff.cpp vào mọi target gây trùng hàm main. Đề xuất đổi sang loại src/main_%.cpp, thêm target mydiff và cập nhật make test chạy cả 4 bộ test (test_lcs, test_ed, test_fileio, test_diff).
+Prompt : cậu hỗ trợ tôi tạo khung gen_input.cpp và bench.cpp để sinh dữ liệu đo hiệu năng, đo thời gian và bộ nhớ bản full/lowmem rồi xuất ra CSV luôn
+AI Tạo : Tạo khung bench/gen_input.cpp (sinh cặp file n dòng, sửa p% dòng) và bench/bench.cpp (đo thời gian trung vị 3 lần và bộ nhớ cho 5 hàm lcs_full, lcs_lowmem, ed_full, ed_lowmem, diff_lines, xuất kết quả ra CSV).
+Prompt : (gửi ảnh VS Code và lỗi make bench Error 1) sao VS Code báo đỏ vậy, với khi thêm target bench vào Makefile rồi chạy make bench trên Windows nó báo Error 1 là bị gì, chỉ tôi cách gitignore file kết quả bench luôn
+AI Tạo : Giải thích các gạch đỏ trong VS Code là cảnh báo của IntelliSense chứ không phải lỗi biên dịch, chỉ cần lưu file và cập nhật Makefile có target bench (n = 1000..20000). Với lỗi make bench Error 1 trên Windows, phân tích nguyên nhân do cách chèn HEADER 16 byte trong operator new/delete gây giải phóng sai địa chỉ bộ nhớ của chuỗi cấp phát từ DLL riêng của thư viện C++, từ đó viết lại sang cộng dồn mem_total trong bench.cpp và hướng dẫn thêm bench/result.csv vào .gitignore.
+Prompt : (gửi ảnh kết quả make bench) dựa trên số liệu đo được này, cậu hỗ trợ vẽ biểu đồ thời gian với bộ nhớ và gợi ý khung nhận xét cho phần báo cáo giúp tôi
+AI Tạo : Vẽ hai biểu đồ chart_time.png và chart_memory.png từ số liệu thực nghiệm trong bench/result.csv, đồng thời gợi ý dàn ý nhận xét và cấu trúc trình bày để tôi hoàn thiện báo cáo tuần 3.
+Prompt : (gửi ảnh bài viết tay) kiểm tra giúp tôi hai bài handtrace này xem tôi tính đúng chưa
+AI Tạo : Rà soát từng bước hai bài tính tay, xác nhận kết quả đúng và chỉ ra vài chỗ viết tắt chưa rõ để tôi bổ sung trình bày đầy đủ hơn.
+
+SV thực hiện và chỉnh sửa
+Tự tạo, kiểm tra logic và tích hợp src/fileio.cpp theo đúng fileio.h, chạy kiểm thử test_fileio và make test (cả 4 bộ test đều pass), chụp bằng chứng lưu vào evidence/week3/.
+Sửa Makefile tách riêng src/main_%.cpp, bổ sung target mydiff và target bench, thêm bench/result.csv vào .gitignore để tránh đẩy nhầm file kết quả đo lên repo.
+Chạy thử mydiff và make bench trực tiếp trên Windows, ghi nhận lỗi bench_error1.png, đối chiếu và chạy lại thành công sau khi sửa cơ chế đếm bộ nhớ trong bench.cpp.
+Mở PR theo từng hạng mục nhỏ (#35 – #43), cập nhật README.md và dựa trên số liệu/biểu đồ để hoàn thiện báo cáo tuần 3.
+Tự tính tay 2 bài handtrace ra giấy (evidence/week3/handtracekhoa.png), rà soát lại và bổ sung các bước còn viết tắt theo góp ý.

@@ -1,0 +1,42 @@
+AI hỗ trợ 
+CLAUDE Sonnet 5.5
+
+Prompt : Đây là hai file edit_distance.cpp và ed_traceback.cpp của tui. Kiểm tra giúp tui coi tui có còn lỗi gì không, đồng thời thì nêu cho tui biết tui cần cải thiện cái gì với cái đoạn traceback và đoạn lowmem tui mới viết thêm
+AI Tạo : Phát hiện lowmem chưa O(min(n,m)) và thiếu các test giá trị mong đợi. Đề xuất sửa ed_distance_lowmem và chỉ ra hướng làm từng phần 
+Prompt : Copy lỗi biên dịch khi chạy. Tớ chạy file test ed để xem coi nó có pass ko thì nó hiện cả đống lỗi thì giờ làm sao :))))
+AI Tạo : Chỉ ra nguyên nhân lỗi và lỗi biên dịch. Yêu cầu xóa ký tự thừa đã sinh ra lỗi
+Prompt : Cậu giải thích thêm cho tớ cái edge case đi, với lại so sánh một số cái xung quanh tại sao phải kiểm tra nó đi. Bên cạnh đó thì check hộ tớ đã hand trace hai cái dãy này đúng ko nha
+ AI Tạo : Hiển thị giải thích về edge case cũng như so sánh và đưa ra lý do tại sao phải kiểm tra edge case ( tránh lỗi chương trình, lỗi logic... ). Kiểm tra hand trace được cung cấp và tạo bảng hand trace để đối chiếu
+
+SV thực hiện và chỉnh sửa 
+Đối chiếu lại file edit_distance.cpp và ed_traceback.cpp mà AI đề xuất và lựa chọn thực hiện theo hướng dẫn để đạt O(min(n,m))
+Tách các chức năng riêng lẻ ra thành từng hàm thay vì nhét hết vào một hàm.
+Sửa lại trường hợp cho dễ nhìn của file test_ed. Sau đó chạy lại file và hiện pass 4060/4060
+Đọc hiểu và thực hiện sửa lỗi biên dịch, bổ sung thêm một số thư viện và các điều kiện edge case còn thiếu
+Tự tạo file trên VS Code rồi chạy thử và commit lên github qua pullrequest để Khoa đọc và làm tiếp
+Commit evidence week2
+
+
+
+AI hỗ trợ
+CLAUDE Sonnet 5.5
+
+Prompt : bắt đầu tuần làm việc thứ 2 đi, cậu check lại repo github với folder trên máy xem Hải Anh xong phần của bạn ấy chưa, rồi sắp xếp và báo cáo lại cho tôi những việc tôi cần hoàn thành trong tuần này
+AI Tạo : Kiểm tra repo và xác nhận phần tuần 2 của Hải Anh (ed_traceback, ed_distance_lowmem, test) đã merge, test chạy đúng, folder trên máy đã khớp với main. Liệt kê việc tuần 2 của tôi theo kế hoạch: lcs_traceback, lcs_length_lowmem, demo, test 1000 cặp ngẫu nhiên, báo cáo, và chia thành từng commit nhỏ theo thứ tự nên làm.
+Prompt : giờ làm lcs_traceback với lcs_length_lowmem, cậu hướng dẫn cho tôi viết.
+AI Tạo : Hướng dẫn viết hai hàm theo thứ tự: khai báo thêm hàm trong lcs.h, viết lcs_length_lowmem trong lcs.cpp, tạo file lcs_traceback.cpp gồm lcs_traceback và lcs_print_aligned để in hai chuỗi căn hàng. Đưa code mẫu cho từng hàm để tham khảo.
+Prompt : giải thích lý thuyết cho tôi với, đi ngược bảng là sao, chỉ giữ 2 hàng là sao, mấy cái prev cur swap trong code nghĩa là gì
+AI Tạo : Giải thích traceback là đi ngược từ ô (n, m). Hai ký tự giống thì đi chéo và lấy ký tự đó. Hai ký tự khác thì đi về phía ô lớn hơn, hai ô bằng nhau thì đi lên. Quy ước "chéo trước" này giống bên ED của Hải Anh. Bản lowmem chỉ cần hàng trước để tính hàng hiện tại, nên giữ 2 mảng: prev là hàng trước, cur là hàng đang tính. Tính xong một hàng thì swap để cur thành prev cho hàng sau. Cho chuỗi ngắn hơn làm cột thì bộ nhớ là O(min(n, m)).
+Prompt : vì sao bản lowmem lại không truy vết được, giải thích cho tôi với
+AI Tạo : Giải thích traceback phải đi ngược qua các hàng cũ để biết ở mỗi ô nên đi chéo, lên hay trái. Bản lowmem đã ghi đè các hàng đó, tới cuối chỉ còn hàng cuối cùng. Muốn vừa ít bộ nhớ vừa truy vết được thì dùng Hirschberg, chia đôi chuỗi rồi đệ quy. Đổi lại, thời gian tăng khoảng gấp đôi và code phức tạp hơn.
+Prompt : sao gõ make lại báo trùng main vậy, sửa sao
+AI Tạo : Giải thích Makefile cũ gom hết file trong src/ vào một chương trình. Giờ main_demo.cpp và demo_traceback.cpp đều có hàm main nên bị trùng. Đề xuất tách phần thư viện ra biến LIB, không gồm các file demo. Mỗi demo và mỗi test build riêng, make test chạy cả test_lcs lẫn test_ed.
+Prompt : viết cho tôi phần demo lcs để check traceback có đúng không
+AI Tạo : Tạo khung demo_lcs.cpp in bảng DP, chuỗi LCS, độ dài của cả bản đầy đủ và lowmem, và hai chuỗi căn hàng có dấu | nối các ký tự chung, chạy cho 2 cặp ABCBDAB / BDCABA và AGGTAB / GXTXAYB.
+Prompt : viết cho tôi test_lcs để test traceback, sinh ra các edge case với test ngẫu nhiên so bản full với lowmem
+AI Tạo : Gợi ý thêm hàm is_subsequence và check_trace để kiểm tra traceback đúng độ dài, là dãy con của cả hai chuỗi và khớp bản lowmem. Thêm các edge case: chuỗi rỗng, toàn ký tự trùng "AAAA" / "AA", không có ký tự chung. Thêm test 1000 cặp chuỗi ngẫu nhiên và hàm đo thời gian bản lowmem.
+SV thực hiện và chỉnh sửa
+
+Tự tạo từng file trên VS Code, commit theo từng bước và mở PR, nhờ Hải Anh review.
+Tự truy vết tay trên bảng "ABCBDAB" / "BDCABA" ra "BCBA" rồi so với output của demo_lcs.
+Chạy `make test`, ghi lại thời gian bản đầy đủ và bản lowmem trên máy mình.
