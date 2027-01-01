@@ -1,0 +1,50 @@
+AI hỗ trợ 
+CLAUDE Sonnet 5.5
+
+Prompt : Cậu cho tớ biết là tuần cuối này tớ cần làm những gì đi, và vẫn như cũ các việc liên quan đến của Khoa thì cứ từ từ
+AI Tạo : Hiển thị danh sách công việc trong tuần 4 của Lê Hải Anh 
+Prompt : Cái đống này là tớ ngồi mò và tớ chạy thử trên gdb online, thấy nó cũng ổn ổn, cậu xem thử cho tớ xem, tiện giải thích sau cho tớ lun nhé 
+AI Tạo : Nhận diện đây là thuật toán hirschberg sau đó thì đề xuất viết tiếp để có thể hoàn thành thuật toán. Giải thích và đưa ra các ví dụ về thuật toán
+Prompt : Thế bây h tớ muốn biết nó có đúng hay không thì nên viết test như thế nào cậu, ý tớ là một số cái case để phân biệt nó ấy, hình như trong đoạn data mẫu tớ có đưa rồi mà đúng ko nhỉ
+AI Tạo : Hướng dẫn khung viết test để kiểm tra thuật toán và đề xuất viết trên file test diff đã sẵn có
+Prompt : Khoan, stop tí đi, ý là thế hai cái thằng này nó có khác nhau gì không, ý là lowmen này với cái lowmen kia thì nó khác nhau chỗ nào, cái nào nó lẹ hơn mới được, tại tớ thấy nó quy chung về o n m cả mà nhỉ 
+AI Tạo : Đo thử dữ liệu rồi đưa ra bảng so sánh giải thích về đầu ra và đầu vào của cả hai, nguyên lí tại sao mà cùng là O n m mà lại có tốc độ khác nhau
+Prompt : Đây, viết thế oke chưa :))), cái đống test này này. Chỉ tui cách tạo tag trên git hub luôn nhé
+AI Tạo : Hiển thị lỗi sai và đề xuất chỉnh sửa file test diff, hướng dẫn từng bước cách tạo tag v01 trên github
+
+SV thực hiện và chỉnh sửa
+Kiểm tra lại hướng hoàn thiện mà AI đề xuất và lựa chọn thực hiện theo hướng dẫn để hoàn thành thuật toán hirschberg
+Thao tác sửa và thay đổi, dò và kiểm tra các file mẫu
+Viết lại test_diff để chạy kiểm tra thuật toán
+Tạo tag v01 trên git hub
+Tự tạo file trên VS Code rồi chạy thử và commit lên github qua pullrequest để Khoa đọc và làm tiếp
+Tạo thư mục docs thêm và tổng hợp lại các báo cáo và AI usage của cả hai từ tuần 1 đến 4
+Commit evidence week4
+
+
+
+
+AI hỗ trợ 
+CLAUDE Sonnet 5.5
+
+Prompt  bắt đầu tuần 4 cũng là tuần cuối rồi, cậu check lại repo xem tiến độ hai đứa tới đâu rồi tổng hợp giúp tôi các đầu việc cần hoàn thành trong tuần này
+AI Tạo  Kiểm tra repo và tổng hợp danh sách công việc tuần 4 của tôi gồm test trường hợp xấu (test_worst), script chạy test tự động (run_tests.sh), hoàn thiện README, phân tích độ phức tạp bản cuối và báo cáo tuần 4. Gợi ý thứ tự làm từng PR, bắt đầu từ test trường hợp xấu.
+Prompt  viết cho tôi teststest_worst.cpp để kiểm tra các trường hợp xấu cho LCS, ED và diff (chuỗi dài không chung ký tự, lặp 1 ký tự, lệch độ dài nhiều, lệch 1 ký tự, file nhiều dòng giống nhau), với phần cập nhật Makefile luôn
+AI Tạo  Tạo khung teststest_worst.cpp gồm 70 kiểm thử đối chiếu cả bản đầy đủ, lowmem và truy vết, kèm phần cập nhật Makefile. Trong lúc rà soát diff cũng chỉ ra hạn chế khi hai dòng khác nhau nhưng trùng mã băm djb2 (ví dụ ab và bA cùng ra 5863208) vẫn bị coi là giống nhau.
+Prompt  viết giúp tôi script testsrun_tests.sh để chạy tự động cả 5 bộ test với 9 cặp file mẫu của mydiff và 2 case sai tham số, sửa make test gọi script này, với làm sao để file .sh không bị lỗi xuống dòng giữa Windows và Mac
+AI Tạo  Tạo script testsrun_tests.sh và cập nhật target test trong Makefile để build thêm mydiff rồi chạy script. Hướng dẫn thêm .gitattributes để ép kiểu xuống dòng LF cho file .sh và giải thích vì sao Bash báo lỗi nếu file lưu dạng CRLF trên Windows.
+Prompt  (gửi kết quả make test báo missing ] và Error 2) sao các test ở trên đều PASS hết mà cuối cùng make test lại báo lỗi missing ] với Error 2 vậy
+AI Tạo  Giải thích rằng cả 16 mục test đều pass, lỗi do dòng điều kiện cuối script thiếu dấu ] nên Bash thoát với mã lỗi 2. Đề xuất thay bằng exit $fail để trả về 0 khi mọi mục pass và khác 0 khi có mục fail.
+Prompt  cậu rà giúp tôi xem repo trên main có thừa file build nào không, với hướng dẫn sửa lại phần README tuần 3 bị lỗi định dạng và bổ sung thông tin bản cuối
+AI Tạo  Phát hiện 6 file chạy trên Mac không có đuôi .exe (mydiff, test_lcs, test_ed, test_fileio, test_diff, test_worst) đã bị commit nhầm lên main, hướng dẫn xoá khỏi repo và thêm tên các file này vào .gitignore. Gợi ý cấu trúc cập nhật README bản cuối (cách chạy, độ phức tạp, giới hạn và phân công tuần 4).
+Prompt  dựa trên toàn bộ module đã làm từ tuần 1 đến tuần 4, cậu gợi ý khung phần phân tích độ phức tạp bản cuối và bố cục báo cáo tuần 4 để tôi đối chiếu và viết lại
+AI Tạo  Gợi ý dàn ý so sánh độ phức tạp thời gian, bộ nhớ và đánh đổi giữa bản đầy đủ, lowmem và Hirschberg, cùng bố cục trình bày báo cáo tuần 4. Tôi đối chiếu với số liệu tuần 3 và tự hoàn thiện.
+
+SV thực hiện và chỉnh sửa
+Tự tích hợp teststest_worst.cpp, testsrun_tests.sh, .gitattributes và cập nhật Makefile trên VS Code; mở PR và merge theo từng bước (#47, #48).
+Chạy make test trên MacBook (1616 mục pass), phát hiện lỗi missing ] ở dòng cuối run_tests.sh và sửa lại bằng exit $fail.
+Xoá 6 file chạy bị commit nhầm khỏi repo và thêm tên chúng vào .gitignore.
+Sửa lỗi định dạng README.md.
+Viết phần phân tích độ phức tạp bản cuối dựa trên khung AI gợi ý, đối chiếu với số liệu đo tuần 3.
+Tự tính tay LCS và Edit Distance cho cặp ABAB  BABA (LCS = 3, ED = 2). Kết quả khớp với công thức tổng quát và với chương trình.
+

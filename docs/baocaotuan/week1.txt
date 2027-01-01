@@ -1,0 +1,60 @@
+# Báo cáo Tuần 1 — Đồ án LCS & Edit Distance
+
+## 1. Thông tin chung & Phân công
+* **Link Repository:** https://github.com/Minoga132/Project_DSA_LCS_LeDangKhoa_LeHaiAnh
+* **Commit kiểm chứng Tuần 1:** https://github.com/Minoga132/Project_DSA_LCS_LeDangKhoa_LeHaiAnh/commit/5744e5a87c0df7348d15bbbccb7b540a28144584
+* **Thư mục bằng chứng:** `evidence/week1` (chứa ảnh log chạy test và ảnh tính tay đối chiếu)
+
+| Thành viên | MSSV | Nhiệm vụ chính Tuần 1 | Số giờ |
+| :--- | :--- | :--- | :---: |
+| Lê Hải Anh | 25110006 | Bộ macro `test_util.h`, cài đặt `edit_distance`, `main_demo.cpp`, `test_ed.cpp`, tính tay bảng LCS đối chiếu | 7h |
+| Lê Đăng Khoa | 25110030 | Khởi tạo repo, `Makefile`, cấu trúc `Table` (`utils`), cài đặt `lcs`, `test_lcs.cpp` + benchmark, tính tay bảng ED đối chiếu | 8h |
+
+---
+
+## 2. Chi tiết công việc & Kết quả kiểm thử
+
+### 2.1. Phần thực hiện của Lê Hải Anh (25110006)
+- **Công việc hoàn thành:**
+  - Xây dựng bộ macro kiểm thử dùng chung (`ASSERT_EQ_INT`, `ASSERT_EQ_STR`, `TEST_SUMMARY`) trong `tests/test_util.h`.
+  - Khai báo và cài đặt thuật toán Edit Distance (`ed_build_table`, `ed_distance`) trong `include/edit_distance.h` và `src/edit_distance.cpp`.
+  - Viết chương trình `src/main_demo.cpp` nhập hai chuỗi, in bảng DP và khoảng cách.
+  - Viết bộ test `tests/test_ed.cpp` (10 test cases: ví dụ chuẩn, chuỗi rỗng, giống hệt, 1 ký tự, tính đối xứng, kiểm tra ô trung gian).
+  - Tính tay bảng LCS cho cặp `"ABCBDAB"` / `"BDCABA"` (ra độ dài 4, chuỗi `ABCB` / `BCBA`) và đối chiếu khớp hoàn toàn với `lcs_build_table` của Khoa.
+- **Kết quả kiểm thử:**
+  - `test_ed.exe`: **10/10 passed** (xem log tại `evidence/week1/passed10.jpg`).
+  - `main_demo.exe` & đối chiếu tính tay LCS: Khớp kết quả code (xem tại `evidence/week1/maindemotest.jpg`, `evidence/week1/banglcsKhoa.jpg`, `evidence/week1/handtracelcs.jpg`, `evidence/week1/testlcs.jpg`).
+
+### 2.2. Phần thực hiện của Lê Đăng Khoa (25110030)
+* **Công việc hoàn thành:**
+  * Tạo cấu trúc thư mục repo (`include/`, `src/`, `tests/`, `docs/`), `README.md` và `Makefile` (target `all`, `clean`, `test`).
+  * Cài đặt cấu trúc bảng DP dùng chung (`Table` dùng `std::vector`, `make_table`, `print_table`) trong `utils.h` / `utils.cpp`.
+  * Cài đặt thuật toán LCS (`lcs_build_table`, `lcs_length`) trong `lcs.h` / `lcs.cpp`.
+  * Xây dựng bộ test `tests/test_lcs.cpp` gồm 12 test cases (test thường, test biên, test lớn `n = m = 3000`) và benchmark hiệu năng lên tới `n = m = 5000`.
+  * Tính tay bảng Edit Distance cho `"kitten"` -> `"sitting"` (khoảng cách = 3) và đối chiếu khớp toàn bộ 56 ô với `ed_build_table` của Hải Anh.
+* **Kết quả kiểm thử:**
+  * `test_lcs.exe`: **12/12 passed**; Benchmark `n = m = 5000` chạy ~95ms (xem log tại `evidence/week1/testlcs2.png`).
+  * Đối chiếu tính tay Edit Distance: Khớp 56/56 ô (xem tại `evidence/week1/handtraceeditdistance.jpg`, `evidence/week1/bangeditdistanceHA.jpg`).
+
+---
+
+## 3. Khó khăn & Cách khắc phục
+* **Chuyển đổi ngôn ngữ C sang C++:** Chuyển từ cấp phát động `malloc/free` sang quản lý bộ nhớ an toàn bằng `std::vector` thông qua kiểu `Table`.
+* **Môi trường biên dịch trên Windows:** PowerShell không hỗ trợ sẵn lệnh `make`, nhóm đã cấu hình MSYS2 và thêm PATH vào Git Bash để chạy `make test`.
+* **Cấu hình Git:** Xóa dòng `Makefile` mặc định trong template `.gitignore` C++ của GitHub để commit được file cấu hình build.
+
+---
+
+## 4. Kế hoạch Tuần 2 (12/12 – 18/12/2026)
+- **Thống nhất chung cả nhóm:** Quy ước thứ tự ưu tiên hướng đi khi truy vết (`traceback`) gặp trường hợp hai ô có giá trị bằng nhau để đảm bảo kết quả nhất quán giữa hai thuật toán.
+- **Lê Hải Anh (25110006):**
+  - Cài đặt `ed_traceback` liệt kê chi tiết các thao tác biến đổi (`KEEP` / `SUB` / `INS` / `DEL`).
+  - Cài đặt tối ưu không gian bộ nhớ `ed_distance_lowmem` (sử dụng mảng 1 hàng kết hợp biến lưu giá trị ô chéo).
+  - Viết test kiểm tra các trường hợp biên (`edge case`).
+  - Hoàn thành phần Self-Explanation cho yêu cầu 2.
+  - Thực hiện truy vết (`traceback`) đối chiếu 2 cặp cho mỗi thuật toán: Edit Distance (`kitten` / `sitting`, `intention` / `execution` = 5) và LCS (`ABCBDAB` / `BDCABA`, `AGGTAB` / `GXTXAYB` -> `"GTAB"`).
+- **Lê Đăng Khoa (25110030):**
+  - Cài đặt `lcs_traceback` (khôi phục chuỗi con chung thực tế và in căn hàng).
+  - Cài đặt tối ưu không gian bộ nhớ `lcs_length_lowmem` (sử dụng mảng 2 hàng, chọn chuỗi ngắn hơn làm số cột).
+  - Viết test đối chiếu kết quả giữa bản bảng đầy đủ (`full`) và bản tiết kiệm bộ nhớ (`lowmem`) trên 1.000 cặp chuỗi ngẫu nhiên.
+  - Hoàn thành phần Self-Explanation cho yêu cầu 1 và 3.
